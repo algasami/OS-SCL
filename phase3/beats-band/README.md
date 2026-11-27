@@ -133,7 +133,79 @@ cannot change in this study.
 
 ## Results
 
-*(to be filled after the stages run)*
+> **Verdict: the stop rule fires on dev. Eval was never scored, and X1f's BEATs rule stays zK′.**
+> - **Inside X1f,** every candidate lands within ±0.02 of X1f's dev Amean (95.19). The best is M3 at
+>   +0.021 and the selected M1 at +0.017. The pre-registered bar to continue was +0.05.
+> - **As a single model,** the pooled-token terms do help one BEATs net. M3 (per-band time mean) is
+>   **+0.42 dev** on 3 of 3 seeds (+0.41 to +0.43), most of it on ToyConveyor (+1.56).
+> - **Why it doesn't carry over:** about 5 % of that single-model gain survives in the 15-member
+>   ensemble. pooled-knn's analogue kept about 40 %.
+
+Dev only, replicated byte for byte across two independent processes. No eval metric of any candidate
+exists. `score.py eval` refuses to run while `selection.json` says `stop`.
+
+**Checks.**
+- GS12f and X1f reproduce ensemble-g8's committed dev Amean to 4.4e-5.
+- X1f[M0], built from the new dumps, equals X1f's dev Amean exactly.
+- M0 against ensemble-g8's zK′ vector: s2040 2.1e-11, s2041 1.0e-5, s2042 9.8e-6. This is the amended
+  1e-4 bound.
+- **Extraction.** Every row of the three dumps matched its GPU checksum on the first verification
+  round. P0 (ce, pre, gmean against `ablation/beats`) passed, with a max |Δ| of 1.1e-4.
+- **Scoring reads.** No row needed a re-read and no ID needed a redo.
+- **Two crashes,** both counted as hardware:
+  - in the first extraction, the P0 gate failed on 2 of 3 first tries (te_ce off by up to 0.84);
+  - s2042 segfaulted after writing its `DONE` marker.
+
+| candidate | single BEATs, dev Δ vs M0 (3-seed mean; per seed) | X1f[Mi] − X1f, dev | X1f-lite[Mi] − X1f-lite, dev |
+|---|---|---|---|
+| M1 z(zK′ + zGmean) | +0.20 (+0.23, +0.19, +0.17) | +0.017 (selected by the tie rule) | +0.010 |
+| M2 z(zK′ + zGmax) | +0.25 (+0.21, +0.31, +0.23) | +0.017 | +0.008 |
+| M3 z(zK′ + zBmean) | **+0.42** (+0.42, +0.41, +0.43) | +0.021 | +0.003 |
+| M4 z(zK′ + zBmax) | +0.07 (+0.01, +0.13, +0.06) | −0.008 | −0.022 |
+| M5 all four | +0.37 (+0.35, +0.42, +0.34) | +0.009 | +0.001 |
+
+- **Single-model dev Amean:** M0 90.80, best M3 91.22. Per machine, M3 − M0 is:
+  - fan +0.36;
+  - pump +0.33;
+  - slider +0.07;
+  - ToyCar +0.13;
+  - ToyConveyor **+1.56**;
+  - valve +0.10.
+- **Inside X1f, M3 − M0 per machine** stays within ±0.1: slider +0.09, ToyConveyor +0.04, the rest within ±0.02.
+- **Why the gain vanishes, an interpretation not tested here.**
+  - The BEATs block's whole contribution to X1f is +0.18 dev.
+  - On ToyConveyor, where the single-model gain sits, one BEATs net scores 69.3 against X1f's 83.3.
+  - Raising it to 70.9 still leaves it far below the 12 from-scratch members it is summed with, so it
+    barely reorders the ensemble's scores.
+- **Compared with AdaBEAM.** Its back-end added +4 points over its own global-kNN baseline; ours adds
+  +0.42 over zK′. A likely reason, also untested: our zK′ already sits on a trained ASP + ArcFace head,
+  while AdaBEAM's baseline is plain token pooling. So most of what their back-end recovers is already
+  in our embedding.
+
+| ID | predicted | got | |
+|---|---|---|---|
+| B1 | M1 single dev Δ +0.3 [−0.3, +0.9] | +0.20 | hit |
+| B2 | M3 single dev Δ +0.4 [−0.4, +1.2] | +0.42 | hit |
+| B3 | M2, M4 single dev Δ −0.2 [−0.8, +0.4] each | M2 +0.25, M4 +0.07 | inside the interval, but the sign is wrong. Unlike on the MFN (pooled-knn), max pooling does not hurt BEATs |
+| B4 | stop rule fires 25 % | fired | happened, though I had put it at 1 in 4 |
+| B5 | X1f eval Δ +0.08 [−0.10, +0.25] | not computed. Dev Δ is +0.02 | — |
+| B6 | D1 passes 20 % | not reached | — |
+| B7 | best single eval 92.6 [91.8, 93.8] | not computed | — |
+
+**What this means.**
+- AdaBEAM's back-end does not improve X1f. The improvement it brings to one BEATs net is real on dev
+  (+0.42, every seed) but nearly vanishes inside the ensemble.
+- With this, every BEATs-side change tried in phase 3 has come up empty for X1f: routing, gating, and
+  scoring. The exception is shrinking the block (X1f-lite).
+- **One untested use:** if a *single* BEATs model were ever reported, M3 would be the rule to
+  pre-register for it. Its eval number does not exist yet.
+
+## Figures
+
+| file | shows |
+|---|---|
+| `plots/fig1_single_vs_x1f.png` | per candidate: dev Δ for one BEATs net (bars = 3-seed mean, dots = seeds) against dev Δ inside X1f, with the +0.05 stop line |
+| `plots/fig2_machine_m3.png` | M3 per machine: single-net Δ (ToyConveyor +1.56) against X1f[M3] − X1f (all within ±0.1) |
 
 ## Reproduce
 
