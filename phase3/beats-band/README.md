@@ -69,7 +69,10 @@ and every max-pooled term hurt.
 
 - **Systems.** X1f[Mi] = GS12f + 1.5 · Σ_B Mi(B). The from-scratch members are unchanged. X1f[M0]
   must reproduce X1f's committed dev and eval Amean (`synthesis/ensemble-g8/scores/ensembles.csv`) to
-  ≤ 5e-4, and M0 must equal ensemble-g8's BEATs member vector.
+  ≤ 5e-4, and M0 must equal ensemble-g8's BEATs member vector. **[Amended before any metric was computed:**
+  the tolerance on that vector was 1e-6. The re-extracted embeddings differ from `ablation/beats`' by
+  up to 1.1e-4 (GPU fp32), and s2041's M0 then differs by 1.04e-5. The bound is 1e-4. All candidates,
+  M0 included, are built from the new dumps.**]**
 - **Metric.** Amean = mean of AUC and pAUC (%), averaged over the 6 machine types, as in `eval.py`.
   The paired clip bootstrap is `ge.paired_boot`: 2000 draws, seed 0, stratified by machine × ID × label.
 
