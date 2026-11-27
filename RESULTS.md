@@ -29,7 +29,6 @@ the feature front end. Params count the modules that run. All of it comes from
 | **GS12f** (8 `ao_nogain` + 4 `sb_spec`) — reported from-scratch ensemble | no | 12 | 97.28 / 92.74 | **95.01** | 96.98 / 93.07 | **95.03** | 95.15 / 94.80 | 54.73 **C** | 22.86 M **C** | `synthesis/final/scores/summary.csv` |
 | **X1f** = GS12f + 1.5 · ΣzK′ [3 BEATs] — reported system with external pretraining | **yes** (BEATs_iter3, AudioSet-2M SSL) | 15 | 97.40 / 92.98 | **95.19** | 97.30 / 93.72 | **95.51** | 95.35 / 95.35 | 324.52 | 295.58 M **C** | `synthesis/final/scores/summary.csv`; FLOPs `cost.json` (`x1f.flops_total`) |
 | **X1f-lite** = GS12f + 4.5 · zK′ [BEATs s2040] (post hoc) | **yes** | 13 | 97.38 / 93.01 | 95.20 | 97.27 / 93.61 | 95.44 | 95.32 / 95.25 | 144.66 **C** (0.446 of X1f) | 113.77 M **C** | `phase3/beats-count/scores/systems.csv` (row `B0_block`) |
-| phase3/beats-band: X1f with per-band kNN on BEATs tokens **(running)** | yes | 15 | | | | | | | | `phase3/beats-band` |
 
 **Reading the table.**
 - One from-scratch network under the C1ᵀ score beats the paper's eval Amean by +1.15 **C** at the
@@ -68,8 +67,9 @@ These are copied from `synthesis/final/PUBLISHED.md`, which was checked against 
 - **With external pretraining, we are not state of the art.** AdaBEAM is +0.85 on eval **C**, and
   PerMix-BEATs is +0.23 on eval **C**. Both use one fine-tuned BEATs, not an ensemble.
 - **Our single BEATs net is weak.** It scores eval 92.26 pooled (`ablation/beats`), about 3 below
-  PerMix-BEATs. AdaBEAM's gain comes mostly from its sub-band kNN back-end, which is what
-  `phase3/beats-band` tests.
+  PerMix-BEATs. AdaBEAM's gain comes mostly from its sub-band kNN back-end. `phase3/beats-band` added that back-end to
+  our BEATs nets. On one net it is +0.42 dev (M3, band mean, 3/3 seeds), but inside X1f it is only
+  +0.02, so eval was never scored.
 
 ## The MoE question (phase 3)
 
@@ -79,7 +79,7 @@ where it helps.
   dev and eval hold **disjoint machine IDs**.
 - So a gate fitted on dev must transfer across machine IDs it has never seen, and a gate fitted on
   normal data has no anomalies to calibrate on.
-- Both routes failed. What does work is the dense alternative: one BEATs net at the full block weight
+- Both routes failed, and so did an AdaBEAM-style scoring rule for BEATs (beats-band). What does work is the dense alternative: one BEATs net at the full block weight
   instead of three.
 
 | study | question | verdict | key number |
@@ -87,7 +87,7 @@ where it helps.
 | `phase3/beats-router` | Run BEATs only on the machine types where dev says it helps? | **No** (D1, D2, D3 fail) | Dev pick R\* = {pump, ToyCar, valve} keeps 0.584 of X1f's FLOPs but loses on eval, −0.11 [−0.22, −0.03]. Dev and eval disagree on the sign of BEATs' effect on 3 of 6 types. |
 | `phase3/beats-count` | Keep X1f's accuracy with 1 or 2 BEATs nets instead of 3? | **Yes, within margin** (post hoc) | X1f-lite: 0.446 of FLOPs, eval 95.44, −0.07 [−0.15, +0.01] vs X1f. Averaged over seed subsets, a second and a third BEATs net add +0.05 and +0.02 eval. |
 | `phase3/id-gate` | Can a normal-only proxy (other IDs as stand-in anomalies) tell per ID where BEATs helps? | **No** (D0 fails, stage 1) | proxyAUC = 1.0 on all 41 IDs under every system, so the proxy carries no signal. True per-ID dev Δ spans −0.71 to +2.26. |
-| `phase3/beats-band` | Does AdaBEAM-style per-band kNN on BEATs tokens improve X1f? | **(running)** | |
+| `phase3/beats-band` | Does AdaBEAM-style per-band kNN on BEATs tokens improve X1f? | **No** (stop rule on dev; eval not scored) | Every candidate is within +0.02 of X1f on dev (needs +0.05). On a single BEATs net, band mean is +0.42 dev, +1.56 on ToyConveyor; about 5 % survives in the ensemble. |
 
 ## What was adopted
 
@@ -122,6 +122,7 @@ where it helps.
 | `ablation/timepool-head` | tie `linear7` over time | dev Amean −0.21 under C1 |
 | `ablation/beats` (single) | a fine-tuned BEATs as a single model | eval 92.26, −1.83 vs C1 (it helps only in the ensemble: +0.37 eval) |
 | `phase3/beats-router`, `phase3/id-gate` | MoE-style routing and gating of BEATs | see the table above |
+| `phase3/beats-band` | AdaBEAM-style pooled and per-band token kNN for the BEATs members | X1f +0.02 dev (stop rule); single BEATs +0.42 dev |
 
 ## Caveats
 
