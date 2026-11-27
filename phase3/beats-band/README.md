@@ -35,6 +35,18 @@ and every max-pooled term hurt.
   - `ce`, `pre` and `gmean` are re-extracted and checked against `ablation/beats`' dumps (P0).
   - In-RAM checks: the band means average to `gmean`, and the band maxima max to `gmax`.
   - fp32 forward at batch 32, as in `ablation/beats`. Band vectors are stored as fp16.
+  - **Integrity layer, added before any scoring (2026-11-27).**
+    - Why: the first extraction wrote single `.npz` files of 1.7 GB each, and every whole-file read came
+      back different. On three reads of one dump, a different training element was off by 0.09, 0.52 and
+      0.002, and `te_bmean` failed its zip CRC every time (most likely a flipped page in the page cache).
+      This is smartlab1's host RAM, at a file size no earlier study used.
+    - Fix, part 1: every row's checksum (sum and weighted sum in float64 of the stored values) is
+      computed **on the GPU** (ECC) and saved.
+    - Part 2: rows go straight to disk. Every row is re-read from disk, with the page cache dropped,
+      and checked against its checksum; failing rows are recomputed.
+    - Part 3: the scorer reads one machine ID at a time and checks every row on read. After scoring, it
+      re-checks that nothing changed in RAM during use.
+    - The features and rules are unchanged; this changes only how bytes are moved and checked.
 - **Feature z-scores**, per member and machine ID. These are the definitions of `../../ablation/pooled-knn/score.py`,
   whose `Bank` is imported, not rewritten:
   - The bank is the ID's training-part clips (`~valid`).

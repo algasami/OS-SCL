@@ -43,14 +43,25 @@ extract_one() {   # gpu run; retried (faulty RAM segfaults); resumable (an exist
     return 1
 }
 
-case ${1:?usage: run.sh extract|dev|eval} in
+links() {   # from-scratch members: symlink tree onto ensemble-g8's dumps (fresh-confirm writes a flat cache here)
+    local SRC=/home/f74134118/OS-SCL-syn-fresh/synthesis/ensemble-g8/results/emb E=$D/results/fs_emb split f
+    mkdir -p $E/flat
+    ln -sfn "$(readlink -f $SRC/meta.npz)" $E/meta.npz
+    for split in train dev eval; do
+        mkdir -p $E/$split
+        for f in $SRC/$split/SCLTFSTgramMFN_fc_*.npz; do ln -sfn "$(readlink -f "$f")" $E/$split/; done
+    done
+}
+
+case ${1:?usage: run.sh extract|links|dev|eval} in
+links) links ;;
 extract)
     extract_one 0 BEATsASD_bt_arc_s2040 & p0=$!
     extract_one 2 BEATsASD_bt_arc_s2041 & p1=$!
     extract_one 1 BEATsASD_bt_arc_s2042 & p2=$!
     rc=0; for p in $p0 $p1 $p2; do wait $p || rc=1; done
     [ $rc = 0 ] && echo "extract done ($(date))" || echo "extract FAILED"; exit $rc ;;
-dev)  replicated dev $D/scores ;;
-eval) replicated eval $D/scores ;;
+dev)  links && replicated dev $D/scores ;;
+eval) links && replicated eval $D/scores ;;
 *) echo "unknown stage"; exit 1 ;;
 esac
