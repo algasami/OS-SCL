@@ -1,0 +1,31 @@
+{
+  "selected": "M1",
+  "dev_X1f_Amean": {
+    "M1": 95.20960985760878,
+    "M2": 95.2092428064849,
+    "M3": 95.21346562483822,
+    "M4": 95.1854454166471,
+    "M5": 95.20146281876832
+  },
+  "dev_X1f_M0_Amean": 95.19215599573137,
+  "dev_delta": 0.0174538618774136,
+  "stop": true,
+  "rule": "highest X1f[Mi] dev Amean over M1-M5; tie within 0.05 -> lower index; stop if the selected candidate is < +0.05 over X1f[M0]",
+  "dev_single_mean_Amean": {
+    "M0": 90.797424758904,
+    "M1": 90.99367583736073,
+    "M2": 91.05132703239276,
+    "M3": 91.21996384546092,
+    "M4": 90.86505739134809,
+    "M5": 91.16995950861241
+  },
+  "dev_rules_csv_sha256": "8ef85f3d7b88a24d77c1077b1da3dc0a657e015d0b2965b56351645a54aac2b2",
+  "preregistration": "613a850",
+  "checks": {
+    "dev_max_abs_diff_vs_ensemble_g8": 4.400426863071516e-05,
+    "BEATsASD_bt_arc_s2040_M0_vs_ensemble_g8_max_abs": 2.091837814077735e-11,
+    "BEATsASD_bt_arc_s2041_M0_vs_ensemble_g8_max_abs": 1.0367320783188916e-05,
+    "BEATsASD_bt_arc_s2042_M0_vs_ensemble_g8_max_abs": 9.837281254476693e-06
+  },
+  "note": "computed on dev only. Commit this file and dev_rules.csv before `score.py eval`."
+}
