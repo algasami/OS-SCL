@@ -18,6 +18,9 @@ Paper: dev AUC / pAUC / mAUC 95.71 / 90.23 / 91.23, eval mean 93.22.
 | from-scratch ensemble | G8f = 8 `ao_nogain` (recipe for a new build) | 94.76 | 95.00 | `synthesis/ensemble-g8` |
 | with external pretraining | **X1f** = GS12f + 3 BEATs × 1.5 | 95.19 | 95.51 | `synthesis/ensemble-g8` |
 
+The project-level summary of all three phases (headline table, MoE answer, what did not work) is
+[`../RESULTS.md`](../RESULTS.md).
+
 ## Studies
 
 | study | question | compute | branch / worktree |
