@@ -20,7 +20,11 @@ missing = []
 
 for arm, seed, fussion, freeze in jobs:
     for ds in ('dev', 'eval'):
-        path = scores_csv(f'SCLTFSTgramMFN_sweep_{arm}_s{seed}', ds)
+        try:
+            path = scores_csv(f'SCLTFSTgramMFN_sweep_{arm}_s{seed}', ds)
+        except FileNotFoundError:
+            missing.append(f'{arm} s{seed} {ds}')
+            continue
         if not os.path.exists(path):
             missing.append(f'{arm} s{seed} {ds}')
             continue

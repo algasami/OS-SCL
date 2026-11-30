@@ -163,17 +163,31 @@ def measure_grad(model, loader, device, steps, lr):
                 print(f'  step {done}/{steps}  loss {loss.item():.4f}', flush=True)
 
     out = {}
+    n_params = {}
+    for n, p in named:
+        g = group_of(n)
+        if n not in no_grad_groups.get(g, ()):
+            n_params[g] = n_params.get(g, 0) + p.numel()
     for g in step_norms:
         mean_norm = float(np.mean(step_norms[g]))
         mean_w = float(np.mean(wnorms[g]))
+        rms_w = mean_w / (n_params[g] ** .5 + 1e-12)
         sq = sum((gsum[n] / done).float().pow(2).sum().item()
                  for n, _ in named if group_of(n) == g)
         norm_of_mean = sq ** .5
         mean_upd = float(np.mean(step_updates[g]))
-        out[g] = dict(grad_norm=mean_norm,
+        rel_step = mean_upd / (mean_w + 1e-12)
+        # Under AdamW, |dW|/|W| ~ c * lr / RMS(W) regardless of gradient magnitude (for |g| >> eps);
+        # record rms_w and step_over_lr_rms = (|dW|/|W|) / (lr / RMS(W)) to expose that scale confound.
+        expected_adam_rel_step = lr / (rms_w + 1e-12)
+        out[g] = dict(params_with_grad=n_params[g],
+                      grad_norm=mean_norm,
                       rel_grad=mean_norm / (mean_w + 1e-12),
+                      rms_w=rms_w,
                       snr=norm_of_mean / (mean_norm + 1e-12),
-                      rel_step=mean_upd / (mean_w + 1e-12))
+                      rel_step=rel_step,
+                      expected_adam_rel_step=expected_adam_rel_step,
+                      step_over_expected=rel_step / (expected_adam_rel_step + 1e-12))
     out['_noise_floor'] = 1.0 / done ** .5   # SNR of pure noise over this window
     out['_never_grad'] = {g: len(v) for g, v in no_grad_groups.items()}
     return out

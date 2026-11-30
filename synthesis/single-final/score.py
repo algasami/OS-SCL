@@ -234,10 +234,11 @@ class Ctx:
         chk = {}
         for nm, a, n, want in (('tta_train', ttr, ntr, np.arange(ntr)), ('pk_train', ptr, ntr, np.arange(ntr)),
                                ('tta_' + ds, tte, nte, sel), ('pk_' + ds, pte, nte, sel)):
-            ok = bool(np.array_equal(np.sort(a['idx']), want))
+            # Train arrays are indexed directly against meta['tr_label'], so exact order (not just set) is required
+            ok = bool(np.array_equal(a['idx'], want)) if nm.endswith('train') else bool(np.array_equal(np.sort(a['idx']), want))
             chk[f'{nm}_idx_covers_split'] = ok
             if not ok:
-                sys.exit(f'ABORT: {r} {nm}: idx does not cover the {ds}/train clip list')
+                sys.exit(f'ABORT: {r} {nm}: idx does not match the {ds}/train clip list')
         if not np.array_equal(tte['idx'], pte['idx']) or not np.array_equal(ttr['idx'], ptr['idx']):
             sys.exit(f'ABORT: {r}: tta and pooled-knn dumps list clips in different orders')
         chk['idx_same_order'] = True

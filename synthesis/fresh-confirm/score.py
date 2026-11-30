@@ -308,8 +308,11 @@ def score(emb=None, out=None, kinds=('fc_nogain', 'fc_spec'), seeds=SEEDS, s_rul
     gm = [(flat_path(emb, r, m), 'G') for r in G]
     sm = [(flat_path(emb, r, m), 'S') for r in S]
     bm = [(ge.dump_path(r), 'B') for r in BEATS]
-    V = {'G4': ens_vector(gm, {'G': 1.0}), 'GS8': ens_vector(gm + sm, W_GS) if sm else None,
-         'X1': ens_vector(gm + sm + bm, W_X1) if sm else None}
+    # Preserve GS12/X1 total block weights (8:4:4.5) even if FC_DROP drops a seed
+    w_gs = {'G': 8.0 / len(gm), 'S': 4.0 / len(sm)} if sm else None
+    w_x1 = {'G': 8.0 / len(gm), 'S': 4.0 / len(sm), 'B': 4.5 / len(bm)} if sm else None
+    V = {'G4': ens_vector(gm, {'G': 1.0}), 'GS8': ens_vector(gm + sm, w_gs) if sm else None,
+         'X1': ens_vector(gm + sm + bm, w_x1) if sm else None}
     V = {k: v for k, v in V.items() if v is not None}
     ens_rows, E = [], {}
     for name, v in V.items():

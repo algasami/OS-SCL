@@ -201,7 +201,13 @@ evidence:
   `0.9999^(539·e)` of its weights: **55% at epoch 11**, where validation loss
   last improved and the checkpoints were saved, and 20% at epoch 30 (fig2).
   BatchNorm running stats are blended the same way.
-- So the "trained" column mostly measures the init a second time. The gate
+- So the "trained" column mostly measures the init a second time. **[Audit note 2026-11-30: this holds
+  for the biased clip-level CKA tabulated above (`0.81 -> 0.78`), but in `scores/cka_pilot.json`
+  frame-level CKA actually plunged from `0.73` to `0.008–0.095` and `R²` from `0.83` to `0.014–0.081`
+  as `tfgram_std` jumped ~100× under early EMA BN-stat mismatch. Also note: `scores/tgram_probe.json`
+  had negative in-sample `r2_b_to_a` (`-0.059` to `-0.002`) for `relu_max` across seeds 2024–2026 due
+  to rank-deficient `lstsq`, now fixed via SVD in `tgram_probe.py` and `cka_probe.py`; the plotted
+  `r2_a_to_b` direction is unaffected.]** The gate
   needed either the student's weights or a run long enough for the EMA to
   forget its start (≥ ~90 epochs for < 1% init). This is my design error;
   the 30-epoch figure was picked for cost, without checking the EMA horizon.

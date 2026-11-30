@@ -419,7 +419,7 @@ registered**: `run.sh stage2`, `mw_{f6,f7,f2}` × seeds 2041–2043.
 Every paired Δ for f6 and f7 is positive, on both sets. The warm-up also
 narrows the seed spread of f7: dev sd 1.22, against 2.45 registered.
 
-**Contrasts**: means of 4 vs 4, Welch se, bootstrap 95% (20k resamples).
+**Contrasts**: means of 4 vs 4, Welch se, bootstrap 95% (20k resamples). **[Audit note 2026-11-30: naive `n=4` percentile bootstrap CIs under-cover due to the `(n-1)/n` factor and lack of $t$-tails; e.g., Welch $t$ 95% CI for `W6 − W2` dev (`+1.59, se 0.38`) is `[+0.61, +2.57]` vs `[+0.98, +2.25]`. Point-estimate V1/V4 verdicts are unchanged.]**
 
 | contrast | dev | eval |
 |---|---|---|
@@ -491,7 +491,7 @@ dev, at m = 0.4, on the EMA net.
 - **Its headline stands.**
   - Its C1 (paper − T+TF) and C2a contrasts rest on f5, which was never
     trapped. D1 and D2 still fail.
-  - LM-only is still the cheapest cell within 0.2 of the paper model. TF-only
+  - LM-only (`nl_f2`, 94.13 dev / 95.47 eval) is still the cheapest Log-Mel cell **[audit correction 2026-11-30: originally wrote "within 0.2 of the paper model", contradicting `../no-logmel` D3 — `nl_f2` is 0.77 dev below `fr_f1` and 0.59 eval below `fr_f4`, and no cell qualified within 0.2 on both sets]**. TF-only
     is still 6.8 / 9.1 points below LM-only (R1 here), the same verdict as
     its C2b (−8.37 / −12.81).
 - **Its single-branch deficits were inflated by the trap:**

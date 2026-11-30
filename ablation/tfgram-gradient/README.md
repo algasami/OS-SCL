@@ -56,6 +56,15 @@ init and at the converged checkpoint. AdamW divides by `sqrt(v)`, so raw
 gradient norm does **not** predict learning speed — `|dW|/|W|`, the step
 actually taken, does.
 
+> **[Audit note 2026-11-30]** Two confounds apply to Measurement 2: (1) Under AdamW (for `|g| >> eps`),
+> `|dW|/|W| ≈ c · lr / RMS(W)` regardless of gradient strength, even for pure noise gradients;
+> `RMS(MobileFaceNet) / RMS(TFgram_live) = 0.0913 / 0.0590 = 1.55×`, which accounts for the reported
+> `1.48×` `|dW|/|W|` ratio (and `RMS(TFgram_live) / RMS(Tgram) = 1.24×` accounts for Tgram's `1.29×`
+> larger `|dW|/|W|`). (2) `grad_trained` constructs a fresh `AdamW(lr=1e-4)` on the EMA `model.pth`
+> rather than the converged student at its cosine-decayed LR (`~1e-5`). Measurement 1's drift cosine
+> (`0.9501` vs dead control `1.0000`) still shows TFgram received non-zero gradients, but `|dW|/|W|`
+> should not be read as gradient-strength evidence. `probe.py` now records `rms_w` and `step_over_expected`.
+
 ```
 grad_trained (converged)      |g|      |g|/|W|          SNR     |dW|/|W|
 TFgram_live             4.375e-01    1.663e-02       0.0406    3.810e-04

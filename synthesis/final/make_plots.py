@@ -223,6 +223,9 @@ def fig3_fresh():
         ax.set_axisbelow(True)
     axs[0].set_ylabel('C1ᵀ Amean, one network (%)')
     ok = dec.get('F1', {}).get('passed')
+    if more and os.path.exists(os.path.join(EG, 'decisions.json')):
+        eg_dec = json.load(open(os.path.join(EG, 'decisions.json')))
+        ok = bool(ok) and bool(eg_dec.get('E6', {}).get('passed', True))
     if more:
         axs[0].annotate('hollow = first four (fresh-confirm), filled = ensemble-g8', (0.0, -0.26), xycoords='axes fraction',
                         fontsize=7.5, color=INK_2)

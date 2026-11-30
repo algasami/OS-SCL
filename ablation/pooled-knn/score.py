@@ -194,10 +194,15 @@ class Ctx:
                'test_max_abs_pre': float(np.abs(te['pre'][have] - old['te_pre'][have]).max()),
                'valid_same': bool(np.array_equal(tr['valid'], old['valid']))}
         assert chk['valid_same'], r
-        # S1' from ../ensemble-backend, on the new dump
-        ebs = eb.per_run_scores(self.meta, dict(tr_ce=tr['ce'], tr_pre=tr['pre'], valid=tr['valid'],
-                                                te_ce=te['ce'], te_pre=te['pre']))
-        S = {'S0': np.where(have, ebs['S0'], np.nan), 'S1p_eb': np.where(have, ebs['S1p'], np.nan)}
+        # S1' from ../ensemble-backend, on the new dump (restricted to extracted splits to avoid 0/0 NaNs)
+        sub_meta = {'tr_label': self.meta['tr_label'], 'te_label': self.meta['te_label'][have]}
+        ebs = eb.per_run_scores(sub_meta, dict(tr_ce=tr['ce'], tr_pre=tr['pre'], valid=tr['valid'],
+                                               te_ce=te['ce'][have], te_pre=te['pre'][have]))
+        S = {}
+        for k_eb, k_out in (('S0', 'S0'), ('S1p', 'S1p_eb')):
+            v = np.full(nte, np.nan)
+            v[have] = ebs[k_eb]
+            S[k_out] = v
         for ds in sets:
             res0 = self.ev[ds](S['S0'])
             committed = {}

@@ -37,17 +37,20 @@ def random_seed(seed):  # same as train.py
 
 
 def cka(X, Y):
-    """linear CKA, X/Y are N x D (rows = examples)"""
+    """linear CKA, X/Y are N x D (rows = examples). Uses Gram matrices when D > N."""
     X = X - X.mean(0, keepdim=True); Y = Y - Y.mean(0, keepdim=True)
+    if X.shape[1] > X.shape[0]:
+        K, L = X @ X.T, Y @ Y.T
+        return ((K * L).sum() / (K.norm() * L.norm())).item()
     return ((X.T @ Y).norm() ** 2 / ((X.T @ X).norm() * (Y.T @ Y).norm())).item()
 
 
 def lin_r2(X, Y):
     """share of Y's frame-wise variance that is a linear function of X"""
     X = X - X.mean(0, keepdim=True); Y = Y - Y.mean(0, keepdim=True)
-    X1 = torch.cat([X, torch.ones(X.shape[0], 1, dtype=X.dtype)], 1)
-    W = torch.linalg.lstsq(X1, Y).solution
-    return (1 - ((Y - X1 @ W) ** 2).sum() / (Y ** 2).sum()).item()
+    U, S, _ = torch.linalg.svd(X, full_matrices=False)
+    U = U[:, S > 1e-10 * S[0]]
+    return (((U.T @ Y) ** 2).sum() / (Y ** 2).sum()).item()
 
 
 def branches(net, ds, idx):

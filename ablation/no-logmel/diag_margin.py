@@ -46,7 +46,11 @@ for d in sys.argv[1:]:
     oth = cos.scatter(1, y[:, None], -2).max(1).values
     acc = (cos.argmax(1) == y).float().mean()
     m = cfg['m']
-    marg = (torch.cos(torch.acos(tgt.clamp(-1, 1)) + m) > oth).float().mean()
+    sine = torch.sqrt((1.0 - tgt.pow(2)).clamp(min=1e-9))
+    phi = tgt * np.cos(m) - sine * np.sin(m)
+    th, mm = np.cos(np.pi - m), np.sin(np.pi - m) * m
+    phi = torch.where((tgt - th) > 0, phi, tgt - mm)
+    marg = (phi > oth).float().mean()
     g = f @ f.T
     same = (y[:, None] == y[None]) & ~torch.eye(len(y), dtype=bool)
     diff = y[:, None] != y[None]

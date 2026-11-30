@@ -234,7 +234,13 @@ Dev, 3-seed mean Amean: K 90.30, **zKp 90.80**, S1p 89.38, C1b 90.53, S0 (R0) 77
 Fusion vs E2′[A8] (94.77): F1 +0.16, F2 −0.02.
 
 **A degeneracy the pre-registration did not anticipate.** The fine-tuned BEATs classifier
-saturates on its training clips:
+saturates on its training clips **[Audit note 2026-11-30: `train_beats.py` ran 10,000 optimizer steps ×
+256 clips (~74.3 epochs) at `lr=1e-4` across all 90.35M params with no mixup, EMA, head BN, or
+early-stopping (saving final step 10,000), driving `valid_loss` to `0.00014` and collapsing `R0` to
+77.49 — explaining both the weak single-BEATs score (92.26 vs AnoPatch 94.28 / PerMix-BEATs 95.58 at
+`lr=1e-5`) and the `1e8–1e9` `zR0'` explosion that makes pre-registered `F1` numerically degenerate.
+The clean CE-free `F1k` (+0.48 eval) and downstream `X1f` (which uses `zK'` only for BEATs) are
+unaffected. `train_beats.py` now also supports `--backbone_lr` and `--save_best 1`.]**:
 - In 26–30 of the 41 IDs per seed, the training-part CE sits at the fp32 floor (std ~1e-7).
   10–17% of training clips have CE exactly 0.
 - z(R0′) divides by that std. So BEATs S1′ (and C1b, which contains it) is finite but has

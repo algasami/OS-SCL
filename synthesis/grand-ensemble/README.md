@@ -391,7 +391,7 @@ F1k (bar)        A8 + B3 w 1       97.21 93.30 94.20 95.25 | 97.72  88.99       
 - **D4: no flag.** The honest dev margin over G8 is +0.16 > 0.
 - **D3, secondary (no claims; choosing among these on eval would be test-set selection):**
   - FAST42 has the highest eval Amean of all from-scratch candidates: 95.35, +0.57 vs A8. It
-    is 8th of 10 on dev.
+    is 9th of 10 candidates on dev (8th of the 10 fixed pools if A8 is counted and GREEDY is not).
   - ALL50 is 95.28, and GREEDY 95.19.
   - Their gain is eval ToyCar (97.3–97.5 vs 96.0) and valve. The weak types (plain, gate, eca,
     PerMix, old) repair eval ToyCar exactly as `mixed-ensemble`'s F20 did, and dev never sees it.
@@ -415,7 +415,7 @@ F1k (bar)        A8 + B3 w 1       97.21 93.30 94.20 95.25 | 97.72  88.99       
 | | vs F1k +0.12, CI includes 0 → D2 tie | +0.17 [+0.02, +0.32] → **passes** | **fails** |
 | | BEATs adds +0.3 to +0.6 to GS12, mostly ToyCar | +0.49, ToyCar +1.69 AUC | holds |
 | B5 | GREEDY and NG18 within ±0.10 of GS12 | +0.26, +0.13 | **fails** |
-| | FAST42 and ALL50 rank higher on eval than on dev | 1st and 2nd (dev 8th and 10th) | holds |
+| | FAST42 and ALL50 rank higher on eval than on dev | 1st and 2nd (dev 9th and 10th of 10 candidates; 8th and 10th of fixed pools incl. A8) | holds |
 
 ## What this means
 

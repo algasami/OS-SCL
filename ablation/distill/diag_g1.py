@@ -32,7 +32,7 @@ MODES = ('none', 'none2', 'loaded', 'side', 'add0')
 
 
 def short_train(mode, out):
-    def train(self, train_loader, valid_loader):
+    def train(self, train_loader, valid_loader, start_epoch=0):
         losses = []
         for i, (x_wavs, x_mels, labels) in enumerate(train_loader):
             if i == N_STEPS:
