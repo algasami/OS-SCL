@@ -8,7 +8,10 @@ BEATsASD live in different worktrees whose `model` packages clash. Forward = wha
   fc_*  : ensemble-backend/extract.forward = net.embed -> head -> L2norm -> ArcFace, train flag = (batch > 1),
           so batch 1 runs TFgram train=False and batch 32 train=True (the squeeze trap), exactly as extract.py.
   beats : BEATsASD.tokens -> ASP -> fc -> ArcFace on a precomputed fbank (fbank timed separately).
-FLOPs: torch.utils.flop_counter on CPU, 2*MACs convention of that counter.
+FLOPs: torch.utils.flop_counter on CUDA (2*MACs convention). Note: PyTorch's CPU FlopCounterMode
+silently reports 0 FLOPs for F.scaled_dot_product_attention (BEATs sdpa=1), dropping 9.07 GFLOPs
+of self-attention per clip; counting on CUDA (and asserting exact equality with CPU sdpa=0 for BEATs)
+captures all attention FLOPs.
 """
 import argparse
 import datetime
@@ -118,14 +121,22 @@ def member(name, gpu):
         out['frontend'] = {'fbank_cpu_ms_per_clip': stats(ts)[0], 'fbank_cpu_iqr': stats(ts)[1],
                            'cpu_threads': torch.get_num_threads()}
     out['params'] = sum(p.numel() for p in net.parameters())
-    # FLOPs on CPU
-    a = mk(1, 'cpu')
-    out['flops'] = flops_of(lambda: fwd(net, *a))
-    a4 = mk(4, 'cpu')
-    out['flops_b4_per_clip'] = flops_of(lambda: fwd(net, *a4)) / 4
-    # GPU latency
+    # Move to GPU before counting FLOPs: CPU FlopCounterMode drops sdpa=1 attention FLOPs (0 instead of 9.07G)
     dev = torch.device(f'cuda:{gpu}')
     net = net.to(dev)
+    a = mk(1, dev)
+    out['flops'] = flops_of(lambda: fwd(net, *a))
+    a4 = mk(4, dev)
+    out['flops_b4_per_clip'] = flops_of(lambda: fwd(net, *a4)) / 4
+    if name == 'beats':
+        # Sanity check: CUDA sdpa=1 FLOPs must match non-SDPA (explicit bmm) FLOPs to the exact FLOP
+        for layer in net.beats.encoder.layers:
+            layer.self_attn.sdpa = False
+        flops_nosdpa = flops_of(lambda: fwd(net, *a))
+        for layer in net.beats.encoder.layers:
+            layer.self_attn.sdpa = bool(cfg.get('sdpa', 0))
+        assert out['flops'] == flops_nosdpa, f'SDPA FLOPs mismatch: {out["flops"]} vs {flops_nosdpa}'
+    # GPU latency
     with torch.no_grad():
         for b, tag in ((1, 'b1'), (32, 'b32')):
             a = mk(b, dev)
@@ -187,8 +198,9 @@ def main():
     tot = sum(comp[k] * res[k]['flops'] for k in comp)
     totl = sum(comp[k] * res[k]['lat_b32_ms_per_clip'] for k in comp)
     cost = {
-        '_doc': ('members: per-clip network forward only, 10 s @ 16 kHz. flops = torch.utils.flop_counter total on CPU at '
-                 'batch 1 (counter convention: 2 per MAC), flops_b4_per_clip = batch 4 / 4 (check). params = all '
+        '_doc': ('members: per-clip network forward only, 10 s @ 16 kHz. flops = torch.utils.flop_counter total on CUDA at '
+                 'batch 1 (counter convention: 2 per MAC; cross-checked against sdpa=False for BEATs so SDPA attention '
+                 'FLOPs are included), flops_b4_per_clip = batch 4 / 4 (check). params = all '
                  'parameters of the net as loaded (lean nets have no dead modules). lat_*_ms = median ms of 50 timed runs '
                  'after 10 warm-up, GPU 0, fp32, eval, no_grad, synchronize; *_iqr = 75th-25th percentile; b32 values are '
                  'per clip (batch time / 32). fc_* b1 uses TFgram train=False (eval.py), b32 train=True (extract.py); '

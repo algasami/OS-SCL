@@ -81,11 +81,11 @@ def part_train(fussion, gpu):
 
     for _ in range(5):
         step()
-    torch.cuda.synchronize()
+    torch.cuda.synchronize(dev)
     t, n = time.time(), 40
     for _ in range(n):
         step()
-    torch.cuda.synchronize()
+    torch.cuda.synchronize(dev)
     it_s = n / (time.time() - t)
     emit(part='train', what='step', fussion=fussion, device='gpu', batch=64, precision='fp16',
          ms_per_clip=f'{1000 / it_s / 64:.4f}', it_s=f'{it_s:.2f}', params_M=f'{params:.4f}')
@@ -119,7 +119,7 @@ def part_feat(gpu):
     w2m.mel_transform.to(dev)
     w2m.amplitude_to_db.to(dev)
     xg = xb.to(dev)
-    sync = torch.cuda.synchronize
+    sync = lambda: torch.cuda.synchronize(dev)   # noqa: E731
     emit(part='feat', what='logmel', device='gpu', batch=64, precision='fp32',
          ms_per_clip=f'{1000 * med_time(lambda: w2m(xg), 30, sync) / 64:.4f}')
     # sanity: the GPU mel is the CPU mel (README of ../lit-arms: ~1e-5 dB)
@@ -133,7 +133,7 @@ def part_infer(fussion, gpu, device, threads):
     torch.set_num_threads(threads)
     if device == 'gpu':
         dev = torch.device(f'cuda:{gpu}')
-        sync = torch.cuda.synchronize
+        sync = lambda: torch.cuda.synchronize(dev)   # noqa: E731
     else:
         dev = torch.device('cpu')
         sync = lambda: None   # noqa: E731

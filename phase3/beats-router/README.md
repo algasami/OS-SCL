@@ -108,27 +108,33 @@ R\* built directly equals the mixed version. Scoring was replicated byte for byt
 
 ### Cost (`scores/cost.json`; RTX A4000, GPU 0, torch 2.6, network forward only)
 
+> **[Audit correction 2026-11-30]** The original `cost.py` ran `FlopCounterMode` on CPU with `sdpa=1`,
+> which silently reported `0` FLOPs for BEATs's `F.scaled_dot_product_attention` (undercounting BEATs
+> by 9.07 GFLOPs: 89.93 G instead of 99.00 G). `cost.py`, `scores/cost.json`, `scores/decisions.json`,
+> and the table below are updated with CUDA `FlopCounterMode` (verified exact against CPU `sdpa=0`).
+> No decision rule verdict changes.
+
 | member | FLOPs / clip | params | latency, batch 32, per clip |
 |---|---|---|---|
 | `fc_nogain` | 4.50 G | 1.38 M | 1.46–1.49 ms |
-| `fc_spec` | 4.68 G | 2.96 M | 1.52–1.55 ms |
-| BEATs | 89.93 G | 90.91 M | 15.2–16.9 ms |
+| `fc_spec` | 4.67 G | 2.96 M | 1.52–1.55 ms |
+| BEATs | **99.00 G** (was 89.93 G) | 90.91 M | 15.2–16.9 ms |
 
-- Latency ranges span three runs: `scores/cost.json` is run 3, and runs 1–2 are in `scores/cost_runs/`.
-  FLOPs and parameter counts are identical in all three runs.
+- Latency ranges span three runs: `scores/cost.json` is the updated run, and earlier runs 1–2 are in `scores/cost_runs/`.
+  FLOPs and parameter counts are deterministic.
 - BEATs measures 90.91 M parameters; the Question's 90.95 M was an estimate.
-- The BEATs block is **83.1 % of X1f's 324.5 GFLOPs** and 72–74 % of its batch-32 latency.
+- The BEATs block is **84.4 % of X1f's 351.7 GFLOPs** (was 83.1 % of 324.5 G) and 72–74 % of its batch-32 latency.
 - Front ends are excluded. On CPU, the Log-Mel costs 0.8–1.1 ms per clip and the BEATs fbank 1.1–1.4 ms
-  per clip across the three runs.
+  per clip across runs.
 
 R\* cost as a fraction of X1f:
 
 | measure | fraction |
 |---|---|
-| FLOPs, type-weighted (D1(a)) | **0.584** |
-| FLOPs, clip-weighted | 0.489 dev / 0.550 eval |
-| latency, batch 32 | 0.632 |
-| latency, batch 1 | 0.72 (0.67–0.73 over three runs; batch-1 timing of the from-scratch nets is unstable) |
+| FLOPs, type-weighted (D1(a)) | **0.578** (was 0.584) |
+| FLOPs, clip-weighted | 0.481 dev / 0.543 eval (was 0.489 / 0.550) |
+| latency, batch 32 | 0.640 (was 0.632) |
+| latency, batch 1 | 0.72 (0.67–0.73 over runs; batch-1 timing of the from-scratch nets is unstable) |
 
 ### Systems and decisions (Amean, paired 95 % CI)
 

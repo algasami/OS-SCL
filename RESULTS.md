@@ -16,7 +16,7 @@ the feature front end. Params count the modules that run. All of it comes from
 `phase3/beats-router/scores/cost.json`, and the per-system totals are **C** sums over members.
 - One from-scratch net (`fc_nogain`) is 4.50 GFLOPs and 1.38 M params.
 - `fc_spec` is 4.67 GFLOPs and 2.96 M params.
-- A BEATs net is 89.93 GFLOPs and 90.91 M params.
+- A BEATs net is 99.00 GFLOPs and 90.91 M params (corrected 2026-11-30 from 89.93 GFLOPs: CPU `FlopCounterMode` silently dropped 9.07 GFLOPs of `sdpa=1` self-attention).
 
 ## Headline
 
@@ -27,17 +27,17 @@ the feature front end. Params count the modules that run. All of it comes from
 | `ao_nogain`, R0 (`eval.py`'s score) | no | 1, mean of 8 seeds | 96.10 / 91.08 | 93.59 | 95.30 / 90.97 | 93.14 | — | 4.50 | 1.38 M | `synthesis/final/scores/summary.csv` (from `ablation/aug-ops`) |
 | **Single net, C1ᵀ** (fresh seeds 2060–67) | no | 1, mean of 8 seeds | 96.51 / 91.71 | **94.11** | 96.55 / 92.19 | **94.37** | 94.23 / 94.39 | 13.51 **C** (3 TTA passes) | 1.38 M | `synthesis/final/scores/summary.csv` (from `synthesis/ensemble-g8`) |
 | **GS12f** (8 `ao_nogain` + 4 `sb_spec`) — reported from-scratch ensemble | no | 12 | 97.28 / 92.74 | **95.01** | 96.98 / 93.07 | **95.03** | 95.15 / 94.80 | 54.73 **C** | 22.86 M **C** | `synthesis/final/scores/summary.csv` |
-| **X1f** = GS12f + 1.5 · ΣzK′ [3 BEATs] — reported system with external pretraining | **yes** (BEATs_iter3, AudioSet-2M SSL) | 15 | 97.40 / 92.98 | **95.19** | 97.30 / 93.72 | **95.51** | 95.35 / 95.35 | 324.52 | 295.58 M **C** | `synthesis/final/scores/summary.csv`; FLOPs `cost.json` (`x1f.flops_total`) |
-| **X1f-lite** = GS12f + 4.5 · zK′ [BEATs s2040] (post hoc) | **yes** | 13 | 97.38 / 93.01 | 95.20 | 97.27 / 93.61 | 95.44 | 95.32 / 95.25 | 144.66 **C** (0.446 of X1f) | 113.77 M **C** | `phase3/beats-count/scores/systems.csv` (row `B0_block`) |
+| **X1f** = GS12f + 1.5 · ΣzK′ [3 BEATs] — reported system with external pretraining | **yes** (BEATs_iter3, AudioSet-2M SSL) | 15 | 97.40 / 92.98 | **95.19** | 97.30 / 93.72 | **95.51** | 95.35 / 95.35 | 351.72 | 295.58 M **C** | `synthesis/final/scores/summary.csv`; FLOPs `cost.json` (`x1f.flops_total`) |
+| **X1f-lite** = GS12f + 4.5 · zK′ [BEATs s2040] (post hoc) | **yes** | 13 | 97.38 / 93.01 | 95.20 | 97.27 / 93.61 | 95.44 | 95.32 / 95.25 | 153.73 **C** (0.437 of X1f) | 113.77 M **C** | `phase3/beats-count/scores/systems.csv` (row `B0_block`) |
 
 **Reading the table.**
 - One from-scratch network under the C1ᵀ score beats the paper's eval Amean by +1.15 **C** at the
   mean of 8 fresh seeds, and beats its dev AUC and pAUC.
 - The from-scratch ensemble adds +0.66 **C** more on eval. External pretraining (BEATs) adds +0.49 on
   top of that (`synthesis/ensemble-g8`, E7, CI +0.36 to +0.63).
-- X1f-lite keeps X1f's eval score within the ~0.15 noise floor at 45 % of its compute.
-- **On compute.** BEATs is 83 % of X1f's FLOPs (`cost.json`, `beats_share_flops` 0.831), while the
-  12-network from-scratch ensemble costs 0.61 of one BEATs net **C**.
+- X1f-lite keeps X1f's eval score within the ~0.15 noise floor at 44 % of its compute.
+- **On compute.** BEATs is 84 % of X1f's FLOPs (`cost.json`, `beats_share_flops` 0.844), while the
+  12-network from-scratch ensemble costs 0.55 of one BEATs net **C**.
 
 ## Published numbers (per-ID convention)
 
@@ -67,7 +67,10 @@ These are copied from `synthesis/final/PUBLISHED.md`, which was checked against 
 - **With external pretraining, we are not state of the art.** AdaBEAM is +0.85 on eval **C**, and
   PerMix-BEATs is +0.23 on eval **C**. Both use one fine-tuned BEATs, not an ensemble.
 - **Our single BEATs net is weak.** It scores eval 92.26 pooled (`ablation/beats`), about 3 below
-  PerMix-BEATs. AdaBEAM's gain comes mostly from its sub-band kNN back-end. `phase3/beats-band` added that back-end to
+  PerMix-BEATs. Audit note: `train_beats.py` ran 10k optimizer steps × 256 clips (~74 epochs) at a
+  single `lr=1e-4` across all 90M params with no mixup, EMA, or early stopping (saving the final step),
+  collapsing `valid_loss` to `0.00014` and `R0` to 77.49 (vs PerMix's `lr=1e-5`). AdaBEAM's gain comes
+  mostly from its sub-band kNN back-end. `phase3/beats-band` added that back-end to
   our BEATs nets. On one net it is +0.42 dev (M3, band mean, 3/3 seeds), but inside X1f it is only
   +0.02, so eval was never scored.
 
@@ -84,8 +87,8 @@ where it helps.
 
 | study | question | verdict | key number |
 |---|---|---|---|
-| `phase3/beats-router` | Run BEATs only on the machine types where dev says it helps? | **No** (D1, D2, D3 fail) | Dev pick R\* = {pump, ToyCar, valve} keeps 0.584 of X1f's FLOPs but loses on eval, −0.11 [−0.22, −0.03]. Dev and eval disagree on the sign of BEATs' effect on 3 of 6 types. |
-| `phase3/beats-count` | Keep X1f's accuracy with 1 or 2 BEATs nets instead of 3? | **Yes, within margin** (post hoc) | X1f-lite: 0.446 of FLOPs, eval 95.44, −0.07 [−0.15, +0.01] vs X1f. Averaged over seed subsets, a second and a third BEATs net add +0.05 and +0.02 eval. |
+| `phase3/beats-router` | Run BEATs only on the machine types where dev says it helps? | **No** (D1, D2, D3 fail) | Dev pick R\* = {pump, ToyCar, valve} keeps 0.578 of X1f's FLOPs but loses on eval, −0.11 [−0.22, −0.03]. Dev and eval disagree on the sign of BEATs' effect on 3 of 6 types. |
+| `phase3/beats-count` | Keep X1f's accuracy with 1 or 2 BEATs nets instead of 3? | **Yes, within margin** (post hoc) | X1f-lite: 0.437 of FLOPs, eval 95.44, −0.07 [−0.15, +0.01] vs X1f. Averaged over seed subsets, a second and a third BEATs net add +0.05 and +0.02 eval. |
 | `phase3/id-gate` | Can a normal-only proxy (other IDs as stand-in anomalies) tell per ID where BEATs helps? | **No** (D0 fails, stage 1) | proxyAUC = 1.0 on all 41 IDs under every system, so the proxy carries no signal. True per-ID dev Δ spans −0.71 to +2.26. |
 | `phase3/beats-band` | Does AdaBEAM-style per-band kNN on BEATs tokens improve X1f? | **No** (stop rule on dev; eval not scored) | Every candidate is within +0.02 of X1f on dev (needs +0.05). On a single BEATs net, band mean is +0.42 dev, +1.56 on ToyConveyor; about 5 % survives in the ensemble. |
 

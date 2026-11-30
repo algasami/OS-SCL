@@ -46,10 +46,10 @@ def one(permix, gpu, n):
     import contextlib, io
     with contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(io.StringIO()):
         tr_.train(tr, va)                      # warm-up (cudnn autotune, allocator)
-        torch.cuda.synchronize()
+        torch.cuda.synchronize(dev)
         t = time.time()
         tr_.train(tr, va)
-        torch.cuda.synchronize()
+        torch.cuda.synchronize(dev)
         dt = time.time() - t
     shutil.rmtree(f'check_points/SCLTFSTgramMFN_{desc}', ignore_errors=True)
     print(f'permix {permix} | {n / dt:5.2f} it/s ({n} steps + 1 valid batch) '

@@ -53,11 +53,11 @@ def one(fussion, lean, cudnn, amp, gpu):
 
     for _ in range(5):
         step()
-    torch.cuda.synchronize()
+    torch.cuda.synchronize(dev)
     t, n = time.time(), 30
     for _ in range(n):
         step()
-    torch.cuda.synchronize()
+    torch.cuda.synchronize(dev)
     params = sum(p.numel() for p in net.parameters())
     print(f'fussion {fussion}  lean {lean}  cudnn {cudnn:5s}  amp {amp:4s} | {n / (time.time() - t):5.2f} it/s'
           f' | {params / 1e6:6.1f} M params | peak {torch.cuda.max_memory_allocated(dev) / 2**30:4.1f} GB')

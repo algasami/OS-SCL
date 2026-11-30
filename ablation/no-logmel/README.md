@@ -244,12 +244,17 @@ network.
 | **f5 T+TF** | 5.13 | 0.879 | 104.7 | 105.1 | 38.7 |
 | **f6 TF** | 5.34 | 0.804 | 100.7 | 101.1 | 35.7 |
 | **f7 T** | 10.86 | 0.361 | 39.2 | 39.6 | 12.9 |
-| Log-Mel alone | – | 0.0013 (GPU, b64) | 7.46 | – | 1.29 |
+| Log-Mel alone | – | **0.0773** (GPU, b64) **[audit 2026-11-30; originally 0.0013 due to wrong-GPU `cuda.synchronize()`]** | 7.43 (orig 7.46) | – | 1.27 (orig 1.29) |
 
-- **P6 holds.** On the GPU, Log-Mel costs 0.0013 ms/clip, 0.15% of the
-  paper model's fp16 forward. It matches the CPU mel to 3.8e-5 dB. On one
-  CPU thread it costs 7.46 ms, 5× the paper model's whole GPU forward
-  (1.45 ms fp32).
+- **P6 FAILS on its first clause [audit 2026-11-30; originally marked pass].** `bench.py` called
+  `torch.cuda.synchronize()` without a device argument while running on `--gpu 1`, synchronizing idle
+  `cuda:0` instead of `cuda:1`. That measured CPU launch latency (`0.0013 ms/clip`, `0.15%`) instead
+  of GPU `Wave2Mel` execution. Fixed (`torch.cuda.synchronize(dev)`, `scores/bench.csv` updated
+  2026-11-30), GPU Log-Mel costs **0.0773 ms/clip**, which is **9.2% of `f1`'s fp16 GPU forward**
+  (`0.844 ms`, not `< 1%`). GPU `b=1` latencies were likewise under-reported by 1.7–2.9× (`f1` `3.51` vs
+  `1.98 ms`, `f2` `2.47` vs `0.85 ms`). The second clause still holds: 1-thread CPU Log-Mel (`7.43 ms`)
+  costs ~5× `f1`'s GPU fp32 forward (`1.41 ms`). Also note: end-to-end on GPU (b64 fp16), `f7` (`0.356 ms`)
+  is actually slightly faster than `f2` + GPU Log-Mel (`0.312 + 0.077 = 0.390 ms`).
 - **P7 holds.** On the CPU, the TFgram networks cost 101–105 ms against 7.46 ms
   for Log-Mel (13–14×). Log-Mel only is 42.1 ms end to end, 2.4× cheaper than
   any configuration with TFgram.
@@ -400,7 +405,7 @@ amendment's "not resolved at n=4" clause does not apply.
 | P3 | `nl_f7` below `nl_f6` and `nl_f2` by ≥ 0.5 | −16.0 and −24.4 | pass |
 | P4 | C3 dev ≥ +0.3 (central +0.5) | +4.22 | pass, ~8× the central estimate |
 | P5 | ≥ 60% of C1's dev loss from the MIMII types | 40% | **fail**: ToyConveyor alone carries 57% (−16.8 of −29.7 summed). Eval is 68% MIMII, led by valve |
-| P6 | GPU Log-Mel < 1% of the paper model's GPU forward; 1-thread CPU Log-Mel costs more than that forward | 0.15%; 7.5 ms vs 0.89 ms | pass (not blind) |
+| P6 | GPU Log-Mel < 1% of the paper model's GPU forward; 1-thread CPU Log-Mel costs more than that forward | **9.2%** (0.0773 vs 0.844 ms, fixed from unsynced 0.15%); 7.43 ms vs 1.41 ms | **fail** on `< 1%` clause **[audit 2026-11-30; originally pass]** |
 | P7 | on a CPU, f5 and f6 cost > 10× the Log-Mel they replace; f2 is cheaper than anything with TFgram | network 104.7 and 100.7 ms vs Log-Mel 7.46 ms (14.0×, 13.5×); f2 42 ms vs ≥ 101 ms | pass (not blind) |
 
 **Decisions.**

@@ -161,7 +161,7 @@ exists. `score.py eval` refuses to run while `selection.json` says `stop`.
 | M1 z(zK′ + zGmean) | +0.20 (+0.23, +0.19, +0.17) | +0.017 (selected by the tie rule) | +0.010 |
 | M2 z(zK′ + zGmax) | +0.25 (+0.21, +0.31, +0.23) | +0.017 | +0.008 |
 | M3 z(zK′ + zBmean) | **+0.42** (+0.42, +0.41, +0.43) | +0.021 | +0.003 |
-| M4 z(zK′ + zBmax) | +0.07 (+0.01, +0.13, +0.06) | −0.008 | −0.022 |
+| M4 z(zK′ + zBmax) | +0.07 (+0.01, +0.13, +0.06) | −0.007 | −0.022 |
 | M5 all four | +0.37 (+0.35, +0.42, +0.34) | +0.009 | +0.001 |
 
 - **Single-model dev Amean:** M0 90.80, best M3 91.22. Per machine, M3 − M0 is:

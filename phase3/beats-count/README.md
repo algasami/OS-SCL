@@ -8,7 +8,7 @@
 
 ## Question
 
-X1f = GS12f (12 from-scratch networks) + 3 BEATs networks. The BEATs block is 83 % of X1f's forward
+X1f = GS12f (12 from-scratch networks) + 3 BEATs networks. The BEATs block is 84 % **[corrected from 83 %; see `../beats-router/README.md`]** of X1f's forward
 FLOPs (`../beats-router/scores/cost.json`). Three BEATs networks were never chosen as the best
 number. Three was the budget of `ablation/beats`: 3 GPUs, 3 seeds, and a "≥ 2 of 3" decision rule.
 Does X1f keep its eval accuracy with one or two BEATs networks?
@@ -17,8 +17,8 @@ Cost is arithmetic, from `../beats-router/scores/cost.json` (forward only, fract
 
 | BEATs nets k | FLOPs | latency, batch 32 |
 |---|---|---|
-| 1 | **0.446** | 0.509 |
-| 2 | 0.723 | 0.755 |
+| 1 | **0.437** (was 0.446) | 0.509 |
+| 2 | 0.719 (was 0.723) | 0.755 |
 | 3 (X1f) | 1 | 1 |
 
 ## Setup
@@ -76,11 +76,11 @@ It is called "diminishing returns" if mean(k=2) − mean(k=1) > X1f − mean(k=2
 
 > **Verdict: one BEATs network keeps X1f's eval Amean within the pre-registered 0.20 margin. D1_1
 > passes, so X1f-lite = X1f-1 = GS12f + BEATs s2040 at block weight 4.5.**
-> - It uses 0.446 of X1f's forward FLOPs (0.51 of batch-32 latency) and scores eval 95.44 against
+> - It uses 0.437 **[was 0.446]** of X1f's forward FLOPs (0.51 of batch-32 latency) and scores eval 95.44 against
 >   X1f's 95.51: Δ −0.07 [−0.15, +0.01].
 > - The CI includes 0, and the loss is under the ~0.15 seed-noise floor.
 > - All three single-BEATs choices land within 0.09 of X1f on eval, and each would pass (a): lower
->   bounds −0.155, −0.158, −0.187. With 3 seeds, that is weak evidence that the choice of seed does
+>   bounds −0.155, −0.158, −0.186. With 3 seeds, that is weak evidence that the choice of seed does
 >   not matter, and B1's loss is resolved (CI below 0).
 > - **X1f stays the reported accuracy number.** X1f-lite is its low-cost variant.
 
@@ -92,13 +92,13 @@ k = 3 under both weightings is bit-identical to X1f.
 
 | BEATs nets | subset | block weight 4.5 (primary) | 1.5 per net (secondary) | FLOPs vs X1f |
 |---|---|---|---|---|
-| 0 | GS12f | 95.01 / 95.03 | — | 0.169 |
-| 1 | **B0 = X1f-1** (dev pick) | 95.20 / **95.44** | 95.18 / 95.29 | 0.446 |
-| 1 | B1 | 95.12 / 95.42 | 95.15 / 95.28 | 0.446 |
-| 1 | B2 | 95.17 / 95.46 | 95.14 / 95.32 | 0.446 |
-| 2 | **B01 = X1f-2** (dev pick, tie rule) | 95.19 / **95.48** | 95.19 / 95.42 | 0.723 |
-| 2 | B02 | 95.20 / 95.51 | 95.19 / 95.46 | 0.723 |
-| 2 | B12 | 95.17 / 95.48 | 95.18 / 95.43 | 0.723 |
+| 0 | GS12f | 95.01 / 95.03 | — | 0.156 (was 0.169) |
+| 1 | **B0 = X1f-1** (dev pick) | 95.20 / **95.44** | 95.18 / 95.29 | 0.437 (was 0.446) |
+| 1 | B1 | 95.12 / 95.42 | 95.15 / 95.28 | 0.437 (was 0.446) |
+| 1 | B2 | 95.17 / 95.46 | 95.14 / 95.32 | 0.437 (was 0.446) |
+| 2 | **B01 = X1f-2** (dev pick, tie rule) | 95.19 / **95.48** | 95.19 / 95.42 | 0.719 (was 0.723) |
+| 2 | B02 | 95.20 / 95.51 | 95.19 / 95.46 | 0.719 (was 0.723) |
+| 2 | B12 | 95.17 / 95.48 | 95.18 / 95.43 | 0.719 (was 0.723) |
 | 3 | X1f | 95.19 / 95.51 | (same) | 1 |
 
 All three k = 2 subsets were within 0.05 on dev, so the tie rule picked B01, the lowest seed numbers.
