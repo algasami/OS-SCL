@@ -1,0 +1,66 @@
+{
+  "repro_dev": {
+    "GS12f": {
+      "Amean": 95.00790197210458,
+      "committed": 95.0079,
+      "abs_diff": 1.972104570313604e-06
+    },
+    "X1f": {
+      "Amean": 95.19215599573137,
+      "committed": 95.1922,
+      "abs_diff": 4.400426863071516e-05
+    }
+  },
+  "ce_diagnostics": {
+    "BEATsASD_bt_clean_s2040": {
+      "tr_ce_zero_frac": 0.001515861422704848,
+      "tr_ce_min_id_std": 7.750787335680798e-05,
+      "tr_ce_med_id_std": 0.1640448421239853,
+      "max_abs_zR0p": 475644.8646795174,
+      "max_abs_S1p": 475742.52505732165,
+      "max_abs_zKp": 158.0957118914935
+    },
+    "BEATsASD_bt_clean_s2041": {
+      "tr_ce_zero_frac": 0.0020395226414574317,
+      "tr_ce_min_id_std": 4.308664574637078e-05,
+      "tr_ce_med_id_std": 0.12590532004833221,
+      "max_abs_zR0p": 864146.7764924611,
+      "max_abs_S1p": 864234.8199311924,
+      "max_abs_zKp": 120.92185832239579
+    },
+    "BEATsASD_bt_clean_s2042": {
+      "tr_ce_zero_frac": 0.0035829451809387316,
+      "tr_ce_min_id_std": 4.5823206164641306e-05,
+      "tr_ce_med_id_std": 0.12026624381542206,
+      "max_abs_zR0p": 816227.1126677662,
+      "max_abs_S1p": 816308.8343237786,
+      "max_abs_zKp": 114.2503744782535
+    }
+  },
+  "single_dev_mean_Amean": {
+    "S0": 86.0626902394474,
+    "K": 88.37301037286123,
+    "zKp": 89.52510601904673,
+    "S1p": 89.17630331098985,
+    "C1b": 89.84212733338232
+  },
+  "best_single_rule": "C1b",
+  "ens_dev_Amean": {
+    "X1f_clean": 95.07132017369432,
+    "X1f_clean_S1p": 95.0421932690511,
+    "X1f_clean_C1b": 95.07083099562163
+  },
+  "incumbent_dev_Amean": {
+    "GS12f": 95.00790197210458,
+    "X1f": 95.19215599573137
+  },
+  "best_ens": "X1f_clean",
+  "lite_dev_Amean": {
+    "B0": 95.06412754855461,
+    "B1": 95.02767813252859,
+    "B2": 95.09990621827134
+  },
+  "best_lite": "B0",
+  "dev_systems_sha256": "90ab0b60fff9b093486abe6738b6ca02f4ef0034bc1a18880103f13e6bb7c86f",
+  "dev_singles_sha256": "837926dfa3c69e8c7b70ff36800bc1c5f378a6c2e33c9d2e35ebbc3f6e4a5c63"
+}

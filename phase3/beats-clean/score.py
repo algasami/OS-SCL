@@ -70,10 +70,15 @@ def load_clean(m):
     ge.check_meta(os.path.join(EMB_CLEAN, 'meta.npz'), m)
     keys = ('tr_ce', 'tr_pre', 'tr_gmean', 'te_ce', 'te_pre', 'te_gmean')
     B, diag = {}, {}
+    rule_keys = ('S0', 'K', 'zKp', 'zR0p', 'S1p', 'C1b')
     for r in RUNS:
         path = os.path.join(EMB_CLEAN, f'{r}.npz')
         a = bt.load_npz(path, keys)
-        rules, _ = sf.twice(lambda a=a: bt.beats_rules(m, a))
+        def _calc(a=a):
+            d = bt.beats_rules(m, a)
+            return np.stack([d[k] for k in rule_keys], axis=0)
+        stacked, _ = sf.twice(_calc)
+        rules = {k: stacked[i] for i, k in enumerate(rule_keys)}
         B[r] = rules
         trl = m['tr_label']
         ref_stds = [float(a['tr_ce'][(trl == c) & ~a['valid']].std()) for c in np.unique(trl)]
