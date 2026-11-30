@@ -133,11 +133,14 @@ def main():
     if os.path.exists(ckpt_cfg_path):
         with open(ckpt_cfg_path, encoding='UTF-8') as f:
             ckpt_cfg = json.load(f)
-        for key, default in (('tf_act', 'relu'), ('tf_pool', 'max')):
+        for key, default in (('tf_act', 'relu'), ('tf_pool', 'max'), ('fussion', 1), ('ht', 'basic')):
             trained, asked = ckpt_cfg.get(key, default), cfg.get(key, default)
             if trained != asked:
                 raise SystemExit(f'{key} mismatch: checkpoint trained with {trained!r}, '
                                  f'eval asked for {asked!r} ({ckpt_cfg_path})')
+        if 'm' in ckpt_cfg and abs(float(ckpt_cfg['m']) - float(cfg['m'])) > 1e-9:
+            raise SystemExit(f"m mismatch: checkpoint trained with {ckpt_cfg['m']!r}, "
+                             f"eval asked for {cfg['m']!r} ({ckpt_cfg_path})")
         # architecture-shaping keys the command line has no flag for
         for key, default in (('lean', False), ('mel_gate', 'none'), ('eca', False), ('spec_branch', 0), ('tpool', 0)):
             cfg[key] = ckpt_cfg.get(key, default)

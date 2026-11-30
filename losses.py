@@ -51,7 +51,7 @@ class ArcMarginProduct(nn.Module):
         if self.sub > 1:
             cosine = cosine.view(-1, self.out_features, self.sub)
             cosine, _ = torch.max(cosine, dim=2)
-        sine = torch.sqrt(1.0 - torch.pow(cosine, 2))  # （2，41）
+        sine = torch.sqrt((1.0 - torch.pow(cosine, 2)).clamp(min=1e-9))  # （2，41）
         phi = cosine * self.cos_m - sine * self.sin_m  # （2，41）
 
         if self.easy_margin:
@@ -72,7 +72,7 @@ class ArcMarginProduct(nn.Module):
         cos(theta+m) as forward(), including its theta+m > pi fallback (ablation/permix)."""
         assert self.sub == 1 and not self.easy_margin, 'forward_permix: sub=1, easy_margin=False only'
         cosine = F.linear(F.normalize(x), F.normalize(self.weight))
-        sine = torch.sqrt(1.0 - torch.pow(cosine, 2))
+        sine = torch.sqrt((1.0 - torch.pow(cosine, 2)).clamp(min=1e-9))
         phi = cosine * self.cos_m - sine * self.sin_m
         phi = torch.where((cosine - self.th) > 0, phi, cosine - self.mm)
         lam = lam.view(-1, 1)

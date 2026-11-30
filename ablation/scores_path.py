@@ -24,6 +24,8 @@ def scores_dir(model_name):
         raise FileNotFoundError(
             f'no scores for {model_name!r} under ablation/, synthesis/ or phase3/*/scores/ -- '
             f'run the ablation, or check the name')
+    if len(hits) > 1:
+        raise ValueError(f'ambiguous scores_dir for {model_name!r}: {hits}')
     return hits[0]
 
 

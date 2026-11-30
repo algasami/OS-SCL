@@ -54,6 +54,10 @@ def parse():
     ap.add_argument('--steps', type=int, default=10000, help='optimizer steps')
     ap.add_argument('--warmup', type=int, default=960)
     ap.add_argument('--lr', type=float, default=1e-4)
+    ap.add_argument('--backbone_lr', type=float, default=None,
+                    help='optional separate LR for pretrained BEATs backbone (default: same as --lr)')
+    ap.add_argument('--save_best', type=int, choices=[0, 1], default=0,
+                    help='1 = save model.pth at minimum validation loss instead of final step')
     ap.add_argument('--wd', type=float, default=0.01)
     ap.add_argument('--micro_bs', type=int, default=32)
     ap.add_argument('--accum', type=int, default=8)
@@ -134,11 +138,15 @@ class StepSampler(Sampler):
                 k += 1
 
 
-def lr_at(step, cfg):
+def lr_scale_at(step, cfg):
     if step < cfg['warmup']:
-        return cfg['lr'] * (step + 1) / cfg['warmup']
+        return (step + 1) / cfg['warmup']
     p = (step - cfg['warmup']) / max(1, cfg['steps'] - cfg['warmup'])
-    return cfg['lr'] * 0.5 * (1 + math.cos(math.pi * min(1.0, p)))
+    return 0.5 * (1 + math.cos(math.pi * min(1.0, p)))
+
+
+def lr_at(step, cfg):
+    return cfg['lr'] * lr_scale_at(step, cfg)
 
 
 def valid(net, loader, device, amp):
@@ -184,7 +192,16 @@ def main():
     net, bcfg = build(cfg, pretrained=True)
     cfg['beats_cfg'] = bcfg
     net = net.to(device).train()
-    opt = torch.optim.AdamW(net.parameters(), lr=args.lr, weight_decay=args.wd)
+    if args.backbone_lr is not None:
+        bb_params = list(net.beats.parameters())
+        bb_ids = {id(p) for p in bb_params}
+        head_params = [p for p in net.parameters() if id(p) not in bb_ids]
+        param_groups = [{'params': bb_params, 'lr': args.backbone_lr, 'base_lr': args.backbone_lr},
+                        {'params': head_params, 'lr': args.lr, 'base_lr': args.lr}]
+    else:
+        param_groups = [{'params': list(net.parameters()), 'lr': args.lr, 'base_lr': args.lr}]
+    opt = torch.optim.AdamW(param_groups, lr=args.lr, weight_decay=args.wd)
+    best_vl = float('inf')
     scaler = torch.amp.GradScaler('cuda', enabled=amp == torch.float16)
 
     step = 0
@@ -233,8 +250,9 @@ def main():
         micro += 1
         if micro % args.accum:
             continue
+        sc = lr_scale_at(step, cfg)
         for g in opt.param_groups:
-            g['lr'] = lr_at(step, cfg)
+            g['lr'] = g.get('base_lr', cfg['lr']) * sc
         scaler.unscale_(opt)
         gn = torch.nn.utils.clip_grad_norm_(net.parameters(), float('inf'))
         if torch.isfinite(gn):
@@ -260,6 +278,9 @@ def main():
             print(f'lr: {lr_at(step - 1, cfg):.7f} | EPOCH: {step} | Train_loss: {run_loss / run_n:.5f} | '
                   f'Train_accuracy: {run_acc / run_n:.5f} | Valid_loss: {vl:.5f} | Valid_accuracy: {va:.5f}',
                   flush=True)
+            if args.save_best and vl < best_vl:
+                best_vl = vl
+                save_atomic(net.state_dict(), os.path.join(ck, 'model.pth'))
             run_loss, run_acc, run_n = 0.0, 0.0, 0
         if step % args.state_every == 0 and step < args.steps:
             save_atomic(dict(model=net.state_dict(), opt=opt.state_dict(), scaler=scaler.state_dict(), step=step,
@@ -276,7 +297,8 @@ def main():
               f'peak {peak:.2f} GiB | projected {dt * args.steps / 3600:.2f} h for {args.steps} steps', flush=True)
         return
     assert step == args.steps, step
-    save_atomic(net.state_dict(), os.path.join(ck, 'model.pth'))
+    if not args.save_best or not os.path.exists(os.path.join(ck, 'model.pth')):
+        save_atomic(net.state_dict(), os.path.join(ck, 'model.pth'))
     print(f'done | {step} steps | {(time.time() - t0) / 3600:.2f} h | skipped {skipped} | '
           f'peak {torch.cuda.max_memory_allocated(device) / 2 ** 30:.2f} GiB', flush=True)
 

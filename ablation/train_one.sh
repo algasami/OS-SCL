@@ -3,8 +3,7 @@
 #
 #   ablation/train_one.sh <ablation> <desc> <epochs> <train.py args...>
 #
-# - skips a run that already finished (model.pth + a probe row for the last epoch,
-#   or model.pth + done marker when the run has no probe)
+# - skips a run that already finished (model.pth + done marker)
 # - takes one GPU from $GPUS (default "0 1 2"): only one that no other ablation's
 #   lock holds and that stays under 1 GB used for 3 checks a minute apart
 # - passes --state_every 10 and, after a crash, retries up to 3 times with
@@ -30,13 +29,14 @@ if [ -f "$ck/model.pth" ] && [ -f "$ck/done" ]; then
     echo "[$(date +%T)] skip ${desc} (trained)"; exit 0
 fi
 idle() {
-    for _ in 1 2 3; do
+    for i in 1 2 3; do
         for l in /tmp/os-scl-*-locks/gpu"$1"; do
             [ -z "${IGNORE_LOCKS:-}" ] && [ -d "$l" ] && [ "${l%/gpu*}" != "$LOCKS" ] && return 1
         done
         [ "$(nvidia-smi -i "$1" --query-gpu=memory.used --format=csv,noheader,nounits)" -lt "${IDLE_MB:-1000}" ] || return 1
-        sleep "${IDLE_SLEEP:-60}"
+        [ "$i" -lt 3 ] && sleep "${IDLE_SLEEP:-60}"
     done
+    return 0
 }
 gpu=""
 while [ -z "$gpu" ]; do
@@ -60,7 +60,7 @@ while :; do
     $PY train.py --gpu_num "$gpu" --epoch "$epochs" --desc "$desc" --state_every 10 "$@" $resume \
         >> "${OUT}/train_${desc}.log" 2>&1
     rc=$?
-    [ $rc -eq 0 ] && [ -f "$ck/model.pth" ] && break
+    ([ $rc -eq 0 ] || [ -f "$ck/done" ]) && [ -f "$ck/model.pth" ] && break
     if [ $attempt -ge 3 ]; then echo "[$(date +%T)] FAIL train ${desc} rc=${rc} after ${attempt} attempts"; exit 1; fi
     attempt=$((attempt + 1))
     if [ -f "$ck/state_last.pth" ]; then

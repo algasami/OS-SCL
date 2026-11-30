@@ -17,9 +17,10 @@ import re
 import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-PAT = re.compile(r'EPOCH:\s*(\d+)\s*\|\s*Train_loss:\s*([\d.]+)\s*\|\s*'
-                 r'Train_accuracy:\s*([\d.]+)\s*\|\s*Valid_loss:\s*([\d.]+)\s*\|\s*'
-                 r'Valid_accuracy:\s*([\d.]+)')
+_NUM = r'([+-]?\d+(?:\.\d+)?(?:[eE][+-]?\d+)?|nan|inf)'
+PAT = re.compile(rf'EPOCH:\s*(\d+)\s*\|\s*Train_loss:\s*{_NUM}\s*\|\s*'
+                 rf'Train_accuracy:\s*{_NUM}\s*\|\s*Valid_loss:\s*{_NUM}\s*\|\s*'
+                 rf'Valid_accuracy:\s*{_NUM}', re.IGNORECASE)
 HEADER = ['epoch', 'train_loss', 'train_acc', 'valid_loss', 'valid_acc']
 
 
@@ -42,8 +43,14 @@ def run(ablation):
         # the log name is not derivable from the model name, so match on the
         # descriptor: model_name is 'SCLTFSTgramMFN_<desc>'
         desc = model.replace('SCLTFSTgramMFN', '').lstrip('_')
-        cands = [p for p in glob.glob(os.path.join(results, 'train_*.log'))
-                 if desc and desc in os.path.basename(p)]
+        exact = os.path.join(results, f'train_{desc}.log')
+        if desc and os.path.isfile(exact):
+            cands = [exact]
+        else:
+            cands = sorted(p for p in glob.glob(os.path.join(results, 'train_*.log'))
+                           if desc and desc in os.path.basename(p))
+            if len(cands) > 1:
+                raise SystemExit(f'  {model}: ambiguous training logs {cands}')
         if not cands:
             print(f'  {model}: no training log found -- skipped')
             continue

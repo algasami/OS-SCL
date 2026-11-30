@@ -1,4 +1,5 @@
 import json
+import math
 import os
 import random
 
@@ -169,9 +170,11 @@ class Trainer:
 
                 self.optimizer.zero_grad()
                 self.scaler.scale(loss).backward()
+                scale_before = self.scaler.get_scale()
                 self.scaler.step(self.optimizer)
                 self.scaler.update()
-                self.ema_optimizer.step()
+                if not self.scaler.is_enabled() or self.scaler.get_scale() >= scale_before:
+                    self.ema_optimizer.step()
 
                 sum_loss += loss.item()
             self.scheduler.step()
@@ -201,6 +204,9 @@ class Trainer:
             if epoch + 1 in self.student_snapshots:
                 torch.save(self.net.state_dict(),
                            os.path.join(os.path.dirname(self.model_path), f'student_e{epoch + 1}.pth'))
+        # Write completion sentinel before Python interpreter teardown so an exit-time
+        # host-RAM segfault does not cause train_one.sh to roll back to an earlier state_last.pth.
+        open(os.path.join(os.path.dirname(self.model_path), 'done'), 'w').close()
 
     def margin_at(self, t):
         """The student's margin at fractional epoch t under --m_warmup START,END."""
@@ -213,13 +219,18 @@ class Trainer:
 
     @torch.no_grad()
     def acc_at_final_margin(self, feature, labels):
-        """Train accuracy as the original run measures it (margin m_final on the target):
-        cos(theta_y + m_final) beats every other cosine. The trap signal, logged while the
-        student's own margin is still warming up."""
+        """Train accuracy as the original run measures it (margin m_final on the target,
+        including ArcMarginProduct's monotonic theta+m > pi fallback). The trap signal,
+        logged while the student's own margin is still warming up."""
         cos = F.linear(feature.float(), F.normalize(self.net.arcface.weight.float()))
         tgt = cos.gather(1, labels[:, None])[:, 0]
         other = cos.scatter(1, labels[:, None], -2.).max(1).values
-        return (torch.cos(torch.acos(tgt.clamp(-1, 1)) + self.m_final) > other).float().mean().item()
+        sine = torch.sqrt((1.0 - tgt.pow(2)).clamp(min=1e-9))
+        phi = tgt * math.cos(self.m_final) - sine * math.sin(self.m_final)
+        th = math.cos(math.pi - self.m_final)
+        mm = math.sin(math.pi - self.m_final) * self.m_final
+        phi = torch.where((tgt - th) > 0, phi, tgt - mm)
+        return (phi > other).float().mean().item()
 
     def save_state(self, epoch, min_val_loss, valid_loss, name=None):
         """Everything needed to continue this run after `epoch` (0-based): a fork
@@ -353,5 +364,6 @@ class Trainer:
 def teacher_cos(net, wavs, mels):
     """Margin-free cosines to the 41 class centres; net.forward's path without the margin."""
     feature = net.embed(wavs, mels, train=wavs.shape[0] > 1)
-    feature = F.normalize(net.head(feature), dim=1)
-    return F.linear(feature, F.normalize(net.arcface.weight))
+    with torch.autocast('cuda', enabled=False):
+        feature = F.normalize(net.head(feature.float()), dim=1)
+        return F.linear(feature, F.normalize(net.arcface.weight.float()))
