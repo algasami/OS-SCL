@@ -299,6 +299,7 @@ def main():
     assert step == args.steps, step
     if not args.save_best or not os.path.exists(os.path.join(ck, 'model.pth')):
         save_atomic(net.state_dict(), os.path.join(ck, 'model.pth'))
+    open(os.path.join(ck, 'done'), 'w').close()
     print(f'done | {step} steps | {(time.time() - t0) / 3600:.2f} h | skipped {skipped} | '
           f'peak {torch.cuda.max_memory_allocated(device) / 2 ** 30:.2f} GiB', flush=True)
 

@@ -51,7 +51,7 @@ resume=""; attempt=1
 while :; do
     $PY ablation/beats/train_beats.py --gpu_num "$gpu" --desc "$desc" "$@" $resume >> "${OUT}/train_BEATsASD_${desc}.log" 2>&1
     rc=$?
-    [ $rc -eq 0 ] && [ -f "$ck/model.pth" ] && break
+    ([ $rc -eq 0 ] || [ -f "$ck/done" ]) && [ -f "$ck/model.pth" ] && break
     if [ $attempt -ge 3 ]; then echo "[$(date +%T)] FAIL train ${desc} rc=${rc} after ${attempt} attempts"; exit 1; fi
     attempt=$((attempt + 1))
     if [ -f "$ck/state_last.pth" ]; then resume="--crash_resume $ck/state_last.pth"; else resume=""; fi
