@@ -78,4 +78,64 @@ asserted within `5e-4` Amean of `synthesis/ensemble-g8/scores/ensembles.csv`.
 
 ## Results
 
-*(Pending training, extraction, Stage A dev, and Stage B eval.)*
+> **Verdict: D1 fails (passes (b) only) and D2 fails. Incumbent `X1f` stays.**
+> - Cutting the BEATs backbone LR 10× (`1e-5`) and training 5× shorter (`2,000` steps ≈ 14.9 epochs)
+>   **rescued `R0` by +8.37 dev / +12.05 eval** (`77.69 → 86.06` dev, `77.49 → 89.54` eval; D1(b) passes)
+>   and dropped training-set exact-zero CE 60× (`10–17% → 0.15–0.36%`, median per-ID CE std `~1e-7 → 0.12–0.16`).
+> - However, on the easiest ID (`min_id_std = 4.3e-5`), unclipped `max |zR0'|` still reached `4.8e5–8.6e5`
+>   (down $10^3\times$ from `1e9`, but failing D1(c) `< 1e4`).
+> - Under `zK'`, `bt_clean` scored **89.53 dev / 91.79 eval** against `bt_arc`'s **90.80 / 92.26**
+>   (`−1.27` dev / `−0.47` eval; D1(a) fails).
+> - The dev-picked ensemble **`X1f_clean`** (`GS12f + 1.5 · ΣzK'`) scored **95.07 dev / 95.32 eval**,
+>   **−0.20 [−0.31, −0.09]** below incumbent `X1f` (95.19 / 95.51; D2 fails), while still beating `GS12f`
+>   (+0.29 [+0.22, +0.36]).
+> - **What this refutes:** `bt_arc`'s uniform `lr = 1e-4` × 74-epoch over-training caused `R0` collapse and
+>   `zR0'` explosion, **not** the ~3-point single-BEATs `zK'` gap to PerMix-BEATs (95.58) / AdaBEAM (96.2).
+>   Closing that gap requires loss/architecture changes (e.g., PerMix perturbation loss + 100 epochs at `1e-5`,
+>   or AdaBEAM sub-band training), not simply shortening `bt_arc`'s schedule.
+
+Stage A (`960df99`) was committed before Stage B ran. Both stages replicated byte for byte across
+independent processes; `GS12f` and `X1f` reproduced `synthesis/ensemble-g8` to `≤ 4.4e-5` Amean.
+
+### Single BEATs (3-seed mean Amean, pooled; per-ID in parentheses)
+
+| rule | `bt_arc` dev / eval | `bt_clean` dev / eval | Δ (`bt_clean − bt_arc`) |
+|---|---|---|---|
+| `S0` (`R0`, CE) | 77.69 / 77.49 | **86.06** (86.98) / **89.54** (89.93) | **+8.37 / +12.05** |
+| `K` (raw 1-NN) | 90.30 / 91.97 | 88.37 (89.73) / 92.17 (92.32) | −1.93 / +0.20 |
+| `zKp` | **90.80 / 92.26** | 89.53 (89.73) / 91.79 (92.32) | −1.27 / −0.47 |
+| `S1p` (`zR0' + zK'`) | 89.38 / 91.69 | 89.18 (89.49) / 91.35 (91.91) | −0.20 / −0.34 |
+| `C1b` (dev pick: `S1p + zGmean`) | 90.53 / 91.77 | 89.84 (89.96) / 92.07 (92.49) | −0.69 / +0.30 |
+
+Per-seed `bt_clean` `zKp` / `C1b` eval Amean: `s2040` `91.36 / 91.62`, `s2041` `92.08 / 92.42`, `s2042` `91.93 / 92.16`.
+On eval ToyConveyor, `bt_clean` `C1b` reaches `79.6–80.0` (vs `bt_arc` `74.2`, +5.6 pts).
+
+### Ensembles (pooled Amean, per-ID in parentheses; paired 95% CI on eval)
+
+| system | dev Amean | eval Amean | eval Δ vs `X1f` | eval Δ vs `GS12f` |
+|---|---|---|---|---|
+| `GS12f` (no BEATs) | 95.01 (95.15) | 95.03 (94.80) | −0.49 | — |
+| `X1f` (incumbent, 3 `bt_arc` `zK'`) | **95.19** (95.35) | **95.51** (95.35) | — | +0.49 |
+| **`X1f_clean`** (dev pick, 3 `bt_clean` `zK'`) | 95.07 (95.23) | 95.32 (95.12) | **−0.20 [−0.31, −0.09]** | +0.29 [+0.22, +0.36] |
+| `X1f_clean_S1p` (descriptive) | 95.04 (95.09) | 95.40 (95.28) | −0.11 | +0.38 |
+| `X1f_clean_C1b` (descriptive; tied dev at −0.0005) | 95.07 (95.12) | 95.54 (95.44) | +0.03 (within noise) | +0.52 |
+| `X1f_clean_lite_B0` (dev pick, 1 `bt_clean` `zK'`) | 95.06 (95.22) | 95.30 (95.11) | −0.21 [−0.33, −0.10] | +0.27 [+0.21, +0.34] |
+
+### Predictions scored
+
+| ID | prediction | outcome | verdict |
+|---|---|---|---|
+| P1 | `bt_clean` `R0` eval `91.5 [89.0, 93.5]` | `89.54` | inside 80% |
+| P2 | `bt_clean` `zKp` eval `93.8 [92.8, 94.8]` | `91.79` | below (over-predicted) |
+| P3 | `max |zR0'| < 500` | `864,147` (`min_id_std = 4.3e-5`) | fails |
+| P4 | `S1p` beats `zKp` on dev | `89.18` vs `89.53` (no) | fails |
+| P5 | `X1f_clean − X1f` eval `+0.15 [-0.05, +0.35]` | `−0.20 [−0.31, −0.09]` | below (D2 fails) |
+| P6 | `X1f_clean_lite − X1f` eval `+0.05 [-0.15, +0.25]` | `−0.21 [−0.33, −0.10]` | below |
+
+### Figures
+
+| figure | shows |
+|---|---|
+| `plots/fig1_single_rules.png` | 3-seed single BEATs Amean (`bt_arc` vs `bt_clean`) across all 5 rules on dev and eval |
+| `plots/fig2_ensembles.png` | `GS12f`, `X1f`, and `X1f_clean` variants on dev and eval |
+

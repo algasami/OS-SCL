@@ -67,9 +67,11 @@ These are copied from `synthesis/final/PUBLISHED.md`, which was checked against 
 - **With external pretraining, we are not state of the art.** AdaBEAM is +0.85 on eval **C**, and
   PerMix-BEATs is +0.23 on eval **C**. Both use one fine-tuned BEATs, not an ensemble.
 - **Our single BEATs net is weak.** It scores eval 92.26 pooled (`ablation/beats`), about 3 below
-  PerMix-BEATs. Audit note: `train_beats.py` ran 10k optimizer steps × 256 clips (~74 epochs) at a
-  single `lr=1e-4` across all 90M params with no mixup, EMA, or early stopping (saving the final step),
-  collapsing `valid_loss` to `0.00014` and `R0` to 77.49 (vs PerMix's `lr=1e-5`). AdaBEAM's gain comes
+  PerMix-BEATs. Follow-up `phase3/beats-clean` tested whether `bt_arc`'s uniform `lr=1e-4` × 74-epoch
+  schedule caused this by training 3 fresh seeds at `backbone_lr=1e-5`, head `1e-4`, 2,000 steps (~15 epochs):
+  that rescued `R0` (+12.1 eval: 77.49 → 89.54) and cut zero-CE clips 60×, but single `zK'` scored 91.79
+  (−0.47 vs `bt_arc`) and `X1f_clean` lost −0.20 [−0.31, −0.09] vs `X1f`. So the ~3-point gap to PerMix-BEATs /
+  AdaBEAM is not simply over-training. AdaBEAM's gain comes
   mostly from its sub-band kNN back-end. `phase3/beats-band` added that back-end to
   our BEATs nets. On one net it is +0.42 dev (M3, band mean, 3/3 seeds), but inside X1f it is only
   +0.02, so eval was never scored.
@@ -126,6 +128,7 @@ where it helps.
 | `ablation/beats` (single) | a fine-tuned BEATs as a single model | eval 92.26, −1.83 vs C1 (it helps only in the ensemble: +0.37 eval) |
 | `phase3/beats-router`, `phase3/id-gate` | MoE-style routing and gating of BEATs | see the table above |
 | `phase3/beats-band` | AdaBEAM-style pooled and per-band token kNN for the BEATs members | X1f +0.02 dev (stop rule); single BEATs +0.42 dev |
+| `phase3/beats-clean` | Gentler BEATs fine-tune (`backbone_lr 1e-5`, head `1e-4`, 2k steps) | D1/D2 fail: rescues `R0` (+12.1 eval → 89.54), but single `zK'` −0.47 (91.79) and `X1f_clean` −0.20 [−0.31, −0.09] vs `X1f` |
 
 ## Caveats
 
