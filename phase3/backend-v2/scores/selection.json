@@ -1,0 +1,77 @@
+{
+  "best_ens": "COMB_ens",
+  "best_ens_dev_Amean": 96.3311198549214,
+  "best_ens_dev_dAmean": 1.323217882816806,
+  "best_ens_dev_dAmean_perID": 1.2369522869245202,
+  "best_ens_raw": "ENS_RAW_w4",
+  "best_ens_raw_dev_overall_dAmean": -0.0005921330120202128,
+  "best_ens_raw_dev_tc_dAmean": 0.11221286884392612,
+  "best_raw": "RAW_mel_maha",
+  "best_single": "COMB_single",
+  "best_single_dev_Amean": 95.4141751613883,
+  "best_single_dev_dAmean": 1.3045322882307175,
+  "best_single_dev_dAmean_perID": 1.2361132586985946,
+  "comb_ens_spec": {
+    "axes_passed": [
+      "A",
+      "B",
+      "C",
+      "D"
+    ],
+    "cal": "CAL1_logce",
+    "distinct": true,
+    "ens": "ENS2_c1t",
+    "geo": "GEO2_ldn_ratio",
+    "raw_probe": "RAW_mel_maha",
+    "raw_w": 2.0
+  },
+  "comb_single_spec": {
+    "cal": "CAL1_logce",
+    "distinct": true,
+    "geo": "GEO2_ldn_ratio"
+  },
+  "eligible_ens": [
+    "GS12f",
+    "GS12f_CAL1_logce",
+    "GS12f_CAL2_robust",
+    "GS12f_CAL3_probit",
+    "GS12f_GEO4_center",
+    "GS12f_GEO2_ldn_ratio",
+    "GS12f_GEO3_ldn_diff",
+    "GS12f_GEO6_subcluster",
+    "ENS1_gmean",
+    "ENS2_c1t",
+    "ENS3_joint_knn",
+    "ENS_RAW_w1",
+    "ENS_RAW_w2",
+    "ENS_RAW_w4",
+    "COMB_ens"
+  ],
+  "eligible_single": [
+    "C1T",
+    "C1T_CAL1_logce",
+    "C1T_CAL2_robust",
+    "C1T_GEO2_ldn_ratio",
+    "C1T_GEO3_ldn_diff",
+    "C1T_GEO5b_white_knn",
+    "COMB_single"
+  ],
+  "incumbent_checks": {
+    "c1t_max_abs_diff": 4.997210139379149e-05,
+    "gs12f_max_abs_diff": 1.972104584524459e-06
+  },
+  "note": "Computed on dev only. Commit selection.json and dev_*.csv cleanly before `score.py eval`.",
+  "sha256": {
+    "dev_candidates.csv": "4e390a7761825dc2fdc55037f21cd267f59e2680b2bf5d8ad4bfd5ec6ecfbd49",
+    "dev_machines.csv": "d708449e3353a44f416608b4dee1f250b16966935ac4ceddb819aaff526ff92b",
+    "dev_raw.csv": "4b80ca0ae205b7308fb9b130ffb62acc427810f6ee3e54c71f8a0b2841d664a7",
+    "dev_single_seeds.csv": "a3f800cc83fb9394f618684bb266726c4deea8d2365b6e9d8db7c9c571a74c3a"
+  },
+  "stage": "dev",
+  "stop": false,
+  "unlock": {
+    "ens": true,
+    "single": true,
+    "tc_raw": false
+  }
+}
