@@ -1,0 +1,101 @@
+{
+  "D1_single": {
+    "adopt": true,
+    "best_single": "COMB_single",
+    "cond_ci_gt_0": true,
+    "cond_not_incumbent": true,
+    "cond_perid_ge_0": true,
+    "cond_seeds_ge_6": true,
+    "eval_ci95_Amean": [
+      0.878370246890043,
+      0.6936121868323859,
+      1.0763284160086621
+    ],
+    "eval_dAmean": 0.878370246890043,
+    "eval_dAmean_perID": 0.8752878168119054,
+    "n_seeds": 8,
+    "seed_deltas": [
+      1.1008,
+      0.7439,
+      1.0385,
+      0.7947,
+      0.7137,
+      0.8858,
+      0.7187,
+      1.0308
+    ],
+    "seeds_pos": 8
+  },
+  "D2_ensemble": {
+    "adopt": true,
+    "best_ens": "COMB_ens",
+    "cond_ci_gt_0": true,
+    "cond_not_incumbent": true,
+    "cond_perid_ge_0": true,
+    "eval_ci95_Amean": [
+      0.9250154010738498,
+      0.7037868813021525,
+      1.1626696789183035
+    ],
+    "eval_dAmean": 0.9250154010738498,
+    "eval_dAmean_perID": 1.0616547881886476
+  },
+  "D3_external_descriptive": {
+    "X1f_dev": {
+      "AUC": 97.39947584505649,
+      "AUC_perID": 97.44190157784588,
+      "Amean": 95.19215599573137,
+      "Amean_perID": 95.34795088513683,
+      "mAUC": 94.84290412223929,
+      "pAUC": 92.98483614640622,
+      "pAUC_perID": 93.25400019242777
+    },
+    "X1f_eval": {
+      "AUC": 97.2999316080131,
+      "AUC_perID": 97.26633339022466,
+      "Amean": 95.51112447861021,
+      "Amean_perID": 95.35381199196884,
+      "mAUC": 94.31305298728928,
+      "pAUC": 93.72231734920736,
+      "pAUC_perID": 93.44129059371302
+    },
+    "X1f_v2_dev": {
+      "AUC": 98.14468398627746,
+      "AUC_perID": 98.17009997152725,
+      "Amean": 96.29827383615621,
+      "Amean_perID": 96.38925861714343,
+      "mAUC": 96.45991412990288,
+      "pAUC": 94.45186368603497,
+      "pAUC_perID": 94.6084172627596
+    },
+    "X1f_v2_eval": {
+      "AUC": 97.98988462106848,
+      "AUC_perID": 97.99252207368522,
+      "Amean": 96.15612337083157,
+      "Amean_perID": 96.11592463227673,
+      "mAUC": 95.63242085389699,
+      "pAUC": 94.32236212059463,
+      "pAUC_perID": 94.23932719086825
+    },
+    "eval_ci95_Amean": [
+      0.6449988922213521,
+      0.4400726197344088,
+      0.8771076342152916
+    ],
+    "eval_dAmean": 0.6449988922213521,
+    "eval_dAmean_perID": 0.7621126403078904,
+    "label": "WITH EXTERNAL PRETRAINING (descriptive only; excluded from from-scratch decisions)",
+    "w_beats": 2.375
+  },
+  "committed_selection_at": "0bdec687095e403b8246ebae4e0552dfd1651d46",
+  "incumbent_checks": {
+    "dev": {
+      "c1t_max_abs_diff": 4.997210139379149e-05,
+      "gs12f_max_abs_diff": 1.972104584524459e-06
+    },
+    "eval": {
+      "c1t_max_abs_diff": 4.875690460437454e-05,
+      "gs12f_max_abs_diff": 3.087203725726795e-05
+    }
+  }
+}

@@ -1,6 +1,6 @@
 # phase3/backend-v2 — Zero-Retraining Back-End Scoring Upgrades
 
-> **Status: PRE-REGISTERED (Stage 0, before any scoring).**
+> **Status: DONE (Stage 0 pre-registered at `07904cf`, Stage A dev committed at `0bdec68`, Stage B eval scored once under 2-of-3 byte-identical replication). Both D1 (`COMB_single`) and D2 (`COMB_ens`) PASS on eval.**
 >
 > **Post-hoc disclosure:** This study re-scores the 12 existing fresh Phase-2 from-scratch networks (`8 × fc_nogain` seeds `2060–2067` and `4 × fc_spec` seeds `2060–2063` from `synthesis/ensemble-g8`). Their eval scores under `C1ᵀ` (`94.37` pooled / `94.39` per-ID) and `GS12f` (`95.03` pooled / `94.80` per-ID) have already been observed. All results here are therefore **post hoc**; a clean confirmation would require newly trained networks under frozen rules.
 >
@@ -168,16 +168,108 @@ Features per clip from 128-bin log-Mel spectrogram (`(128, 313)`): `mel_mean (12
 ## Reproduce
 
 ```bash
-bash phase3/backend-v2/run.sh raw    # extract verified results/raw_mel.npz (CPU, ~1-2 min)
-bash phase3/backend-v2/run.sh dev    # Stage A (dev only, replicated byte-identical -> scores/)
+bash phase3/backend-v2/run.sh raw    # extract verified results/raw_mel.npz (CPU, ~1 min)
+bash phase3/backend-v2/run.sh dev    # Stage A (dev only, 2-of-3 byte-identical -> scores/)
 # Commit scores/selection.json and scores/dev_*.csv cleanly before Stage B
-bash phase3/backend-v2/run.sh eval   # Stage B (eval once, replicated byte-identical -> scores/)
+bash phase3/backend-v2/run.sh eval   # Stage B (eval once, 2-of-3 byte-identical -> scores/)
+/home/f74134118/anaconda3/bin/python phase3/backend-v2/make_plots.py   # regenerate plots/*.png from scores/
 ```
 
 ## Results
 
-*(Pending Stage A and Stage B execution.)*
+Both Stage A (`dev`, tries 1 & 3 byte-identical) and Stage B (`eval`, tries 2 & 3 byte-identical) caught and rejected a transient `smartlab1` RAM flip via `rep_score`. Incumbent reproduction passed cleanly on both splits (`C1ᵀ` max `|diff|` `5.00e-5` dev / `4.88e-5` eval; `GS12f` `1.97e-6` dev / `3.09e-5` eval; tolerance `< 5e-4`).
+
+### Headline Verdicts (`D1`, `D2`, descriptive `D3`)
+
+| decision | track | system | dev Amean (pooled / per-ID) | **eval Amean (pooled / per-ID)** | eval Δ pooled [95% CI] | eval Δ per-ID [95% CI] | verdict |
+|---|---|---|---|---|---|---|---|
+| **D1** | Single (8 fresh `fc_nogain`) | `C1ᵀ` (incumbent) → **`COMB_single`** (`CAL1_logce` + `GEO2_ldn_ratio`) | `94.11 / 94.23` → **`95.41 / 95.47`** (`+1.30 / +1.24`) | `94.37 / 94.39` → **`95.25 / 95.26`** | **`+0.88 [+0.69, +1.08]`** | **`+0.88 [+0.70, +1.06]`** | **ADOPT (post hoc)** — 8/8 seeds positive (`+0.71` to `+1.10`); 6/8 single seeds beat 12-net `GS12f` (`95.03`). |
+| **D2** | From-scratch ensemble (12 fresh nets) | `GS12f` (incumbent) → **`COMB_ens`** (`CAL1_logce` + `GEO2_ldn_ratio` + `ENS2_c1t` + `RAW_mel_maha w=2`) | `95.01 / 95.15` → **`96.33 / 96.38`** (`+1.32 / +1.24`) | `95.03 / 94.80` → **`95.95 / 95.86`** | **`+0.93 [+0.70, +1.16]`** | **`+1.06 [+0.84, +1.30]`** | **ADOPT (post hoc)** — eval `mAUC` `93.31 → 95.17` (`+1.86`); beats Phase-2 external `X1f` (`95.51 / 95.35`) from scratch. |
+| *D3* | *WITH EXTERNAL PRETRAINING (descriptive)* | *`X1f`* → **`X1f_v2`** (`COMB_ens` + `2.375 · ΣzK′[BEATs ×3]`) | *`95.19 / 95.35`* → ***`96.30 / 96.39`*** | *`95.51 / 95.35`* → ***`96.16 / 96.12`*** | ***`+0.64 [+0.44, +0.88]`*** | ***`+0.76 [+0.49, +1.02]`*** | *Descriptive only; excluded from from-scratch decisions.* |
+
+### Factorized Candidate Summary (Dev & Eval)
+
+#### Single Network (mean of 8 fresh `fc_nogain` seeds `2060–2067`)
+
+| candidate | axis | dev pooled / per-ID | dev Δ pooled | eval AUC / pAUC / mAUC | eval pooled / per-ID | eval Δ pooled | eval Δ per-ID |
+|---|---|---|---|---|---|---|---|
+| `C1T` | incumbent | 94.11 / 94.23 | — | 96.55 / 92.19 / 92.77 | 94.37 / 94.39 | — | — |
+| `C1T_CAL1_logce` | Axis A | 94.14 / 94.23 | +0.03 | 96.49 / 91.93 / 92.59 | 94.21 / 94.26 | −0.16 | −0.12 |
+| `C1T_CAL2_robust` | Axis A | 94.04 / 94.22 | −0.07 | 96.53 / 92.10 / 92.70 | 94.31 / 94.39 | −0.05 | +0.00 |
+| `C1T_CAL3_probit` | Axis A | 93.99 / 94.18 | −0.12 | 96.42 / 91.61 / 92.56 | 94.01 / 94.21 | −0.36 | −0.18 |
+| `C1T_GEO1_k5` | Axis B | 94.04 / 94.17 | −0.07 | 96.50 / 92.01 / 92.69 | 94.26 / 94.27 | −0.11 | −0.11 |
+| **`C1T_GEO2_ldn_ratio`** | **Axis B** | **95.09 / 95.20** | **+0.98** | **97.27 / 93.19 / 94.09** | **95.23 / 95.23** | **+0.86** | **+0.84** |
+| `C1T_GEO3_ldn_diff` | Axis B | 94.42 / 94.54 | +0.31 | 96.84 / 92.40 / 93.31 | 94.62 / 94.62 | +0.25 | +0.24 |
+| `C1T_GEO4_center` | Axis B | 93.72 / 93.87 | −0.39 | 96.31 / 92.55 / 91.90 | 94.43 / 94.46 | +0.06 | +0.07 |
+| `C1T_GEO5a_maha` | Axis B | 93.51 / 93.68 | −0.60 | 96.01 / 91.54 / 91.75 | 93.78 / 93.75 | −0.59 | −0.63 |
+| `C1T_GEO5b_white_knn` | Axis B | 94.10 / 94.27 | −0.01 | 96.56 / 92.22 / 92.80 | 94.39 / 94.38 | +0.02 | −0.01 |
+| `C1T_GEO6_subcluster` | Axis B | 94.06 / 94.16 | −0.05 | 96.45 / 91.94 / 92.55 | 94.20 / 94.20 | −0.17 | −0.18 |
+| **`COMB_single`** *(dev pick)* | **Combined (A+B)** | **95.41 / 95.47** | **+1.30** | **97.28 / 93.21 / 94.05** | **95.25 / 95.26** | **+0.88** | **+0.88** |
+
+#### 12-Network From-Scratch Ensemble (`8 fc_nogain + 4 fc_spec`)
+
+| candidate | axis | dev pooled / per-ID | dev Δ pooled | eval AUC / pAUC / mAUC | eval pooled / per-ID | eval Δ pooled | eval Δ per-ID |
+|---|---|---|---|---|---|---|---|
+| `GS12f` | incumbent | 95.01 / 95.15 | — | 96.98 / 93.07 / 93.31 | 95.03 / 94.80 | — | — |
+| `GS12f_CAL1_logce` | Axis A | 95.09 / 95.20 | +0.09 | 96.92 / 92.84 / 93.19 | 94.88 / 94.75 | −0.14 | −0.05 |
+| `GS12f_CAL2_robust` | Axis A | 94.99 / 95.15 | −0.02 | 96.96 / 92.93 / 93.31 | 94.94 / 94.82 | −0.08 | +0.01 |
+| `GS12f_CAL3_probit` | Axis A | 94.97 / 95.14 | −0.04 | 96.91 / 92.83 / 93.25 | 94.87 / 94.74 | −0.15 | −0.06 |
+| `GS12f_GEO1_k5` | Axis B | 94.89 / 95.03 | −0.11 | 96.93 / 92.97 / 93.21 | 94.95 / 94.72 | −0.07 | −0.08 |
+| **`GS12f_GEO2_ldn_ratio`** | **Axis B** | **95.58 / 95.70** | **+0.57** | **97.52 / 93.71 / 94.31** | **95.61 / 95.38** | **+0.59** | **+0.58** |
+| `GS12f_GEO3_ldn_diff` | Axis B | 95.12 / 95.26 | +0.11 | 97.12 / 93.16 / 93.58 | 95.14 / 94.92 | +0.12 | +0.12 |
+| `GS12f_GEO4_center` | Axis B | 95.24 / 95.42 | +0.24 | 97.02 / 93.62 / 93.09 | 95.32 / 95.05 | +0.29 | +0.25 |
+| `GS12f_GEO5a_maha` | Axis B | 94.50 / 94.61 | −0.51 | 96.69 / 92.70 / 92.67 | 94.69 / 94.40 | −0.33 | −0.40 |
+| `GS12f_GEO5b_white_knn` | Axis B | 94.83 / 94.97 | −0.17 | 96.92 / 92.90 / 93.16 | 94.91 / 94.63 | −0.11 | −0.17 |
+| `GS12f_GEO6_subcluster` | Axis B | 94.99 / 95.12 | −0.02 | 96.97 / 93.00 / 93.21 | 94.99 / 94.75 | −0.04 | −0.05 |
+| `ENS1_gmean` | Axis C | 95.03 / 95.19 | +0.02 | 97.07 / 93.06 / 93.70 | 95.06 / 94.93 | +0.04 | +0.12 |
+| `ENS2_c1t` | Axis C | 95.08 / 95.22 | +0.07 | 97.04 / 93.00 / 93.65 | 95.02 / 94.89 | −0.00 | +0.09 |
+| `ENS3_joint_knn` | Axis C | 95.05 / 95.18 | +0.04 | 96.97 / 93.15 / 93.35 | 95.06 / 94.83 | +0.03 | +0.03 |
+| `ENS_RAW_w1` | Axis D | 95.02 / 95.16 | +0.01 | 97.05 / 93.09 / 93.45 | 95.07 / 94.86 | +0.05 | +0.05 |
+| `ENS_RAW_w2` | Axis D | 95.02 / 95.16 | +0.01 | 97.10 / 93.11 / 93.57 | 95.10 / 94.91 | +0.08 | +0.10 |
+| `ENS_RAW_w4` | Axis D | 95.01 / 95.16 | −0.00 | 97.19 / 93.11 / 93.75 | 95.15 / 94.97 | +0.12 | +0.17 |
+| **`COMB_ens`** *(dev pick)* | **Combined (A+B+C+D)** | **96.33 / 96.38** | **+1.32** | **97.87 / 94.03 / 95.17** | **95.95 / 95.86** | **+0.93** | **+1.06** |
+
+### Per-Machine Eval Pooled Amean & Diagnostic Findings
+
+| system | `fan` | `pump` | `slider` | `ToyCar` | `ToyConveyor` | `valve` | overall |
+|---|---|---|---|---|---|---|---|
+| `C1T` (single incumbent) | 98.46 | 96.07 | 99.00 | 94.00 | 83.28 | 95.41 | 94.37 |
+| `C1T_GEO2_ldn_ratio` | 99.21 (`+0.75`) | 96.40 (`+0.33`) | 99.30 (`+0.30`) | 94.57 (`+0.57`) | **85.92 (`+2.64`)** | **95.99 (`+0.58`)** | 95.23 (`+0.86`) |
+| **`COMB_single`** | **99.35 (`+0.89`)** | **96.53 (`+0.46`)** | **99.45 (`+0.45`)** | **94.78 (`+0.78`)** | **86.23 (`+2.95`)** | 95.15 (`−0.26`) | **95.25 (`+0.88`)** |
+| `GS12f` (ensemble incumbent) | 99.37 | 96.77 | 99.33 | 93.88 | 84.16 | 96.65 | 95.03 |
+| `GS12f_GEO2_ldn_ratio` | 99.56 (`+0.19`) | 97.03 (`+0.26`) | 99.44 (`+0.11`) | 94.35 (`+0.47`) | **86.42 (`+2.26`)** | **96.88 (`+0.23`)** | 95.61 (`+0.59`) |
+| `ENS_RAW_w4` (`GS12f + 4·RAW`) | 99.34 (`−0.03`) | 96.75 (`−0.02`) | 99.21 (`−0.12`) | 94.11 (`+0.23`) | **85.20 (`+1.04`)** | 96.29 (`−0.36`) | 95.15 (`+0.12`) |
+| **`COMB_ens`** | **99.75 (`+0.38`)** | **97.56 (`+0.80`)** | **99.46 (`+0.13`)** | **95.43 (`+1.55`)** | **88.51 (`+4.36`)** | **94.98 (`−1.67`)** | **95.95 (`+0.93`)** |
+| `RAW_mel_maha` *(zero neural net)* | 88.29 | 77.22 | 61.69 | 85.62 | **84.86** *(beats GS12f!)* | 52.24 | 74.99 |
+
+Key mechanistic findings:
+1. **Ratio LDN (`GEO2_ldn_ratio`) is the breakthrough mechanism.** Simply normalizing each clip's 5-NN cosine distance by its neighbors' local bank density (`d_5(x) / mean_{j ∈ NN_5(x)} ρ_5(j)`) accounts for **98% of `COMB_single`'s eval gain** (`+0.86` of `+0.88`) and improves **all 6 machine types on both dev and eval**, with zero `valve` regression (`+0.58` single, `+0.23` ensemble on eval `valve`). Normal operating modes inside a machine ID sit at very different manifold densities; unnormalized `1-NN` / `5-NN` penalizes sparse normal modes and masks anomalies near dense modes.
+2. **Axis A pure calibration (`CAL2_robust`, `CAL3_probit`) failed.** Equalizing normal tails via IQR or empirical-CDF probit slightly hurt both dev and eval pooled Amean (`−0.02` to `−0.36`) without fixing the pooling gaps. `CAL1_logce` added `+0.32` synergistically with `GEO2_ldn_ratio` on dev (`95.09 → 95.41`) but was neutral on eval (`+0.02`, trading `+0.14–0.31` on 5 machines against `−0.84` on `valve`).
+3. **Zero-NN raw spectral Mahalanobis confirms Wilkinghoff's hypothesis on `ToyConveyor`.** `RAW_mel_maha` (128-d log-Mel temporal mean + per-ID OAS Mahalanobis, zero neural network) reaches **`84.86` pooled / `85.01` per-ID on eval `ToyConveyor`** — beating the 12-network `GS12f` neural ensemble (`84.16 / 84.38`) by `+0.70` pts! Adding `RAW_mel_maha` at `w=4` (`ENS_RAW_w4`) lifts `GS12f` eval `ToyConveyor` by **`+1.04 [+0.80, +1.26]`** and overall eval by `+0.12 [+0.07, +0.17]`.
+4. **Honest caveat — eval `valve` trade-off in `COMB_ens` (`−1.67 [−2.54, −0.83]` pooled, `−0.66` per-ID).** Three components inside `COMB_ens` each hurt eval `valve` individually: `ENS2_c1t` (`−0.95`, time-averaged `gmean` + TTA), `CAL1_logce` (`−0.70`, log-compressing sharp `R0` click spikes), and `RAW_mel_maha` (`−0.18`, chance `52.24` on transient valve clicks). Even with that loss, the other 5 machines gain `+7.22` summed (led by `ToyConveyor +4.36` and `ToyCar +1.55`), giving net `+0.93` pooled / `+1.06` per-ID. If zero regression on `valve` is required, pure `GEO2_ldn_ratio` (`C1T_GEO2_ldn_ratio` `95.23` single; `GS12f_GEO2_ldn_ratio` `95.61` ensemble) improves all 6 machines monotonically.
+
+---
+
+## Predictions Scored
+
+| quantity | pre-registered 80% interval | observed | hit? |
+|---|---|---|---|
+| Axis A (`CAL3_probit` / `CAL2_robust`) dev `pump` pooling gap recovery on `GS12f` | `[+0.80, +2.00]` on `pump` (`[+0.08, +0.30]` overall) | `−0.02` / `−0.04` overall (`pump` unchanged / slightly worse) | **Miss** (Axis A hypothesis refuted; LDN-ratio + log-CE fixed dev `pump` instead: `+2.88` in `COMB_ens`) |
+| Axis A (`CAL3_probit` / `CAL2_robust`) eval Δ on `C1T` / `GS12f` | `C1T`: `[−0.05, +0.25]`; `GS12f`: `[−0.15, +0.15]` | `C1T`: `−0.05` / `−0.36`; `GS12f`: `−0.08` / `−0.15` | Partial (`CAL2` on boundary; `CAL3` below) |
+| Axis B best geometry Δ on dev pooled Amean (`C1T` / `GS12f`) | `C1T`: `[+0.05, +0.35]`; `GS12f`: `[+0.00, +0.20]` | **`C1T`: `+0.98`; `GS12f`: `+0.57`** (`GEO2_ldn_ratio`) | **Exceeded upside** (3× larger than predicted; OAS Mahalanobis hurt `−0.60`, while ratio LDN dominated) |
+| Axis C (`ENS2_c1t` vs `GS12f`) dev pooled Amean Δ | `[+0.05, +0.25]` | **`+0.07`** (`95.08` vs `95.01`) | **Hit** |
+| Axis D standalone `RAW_mel_maha` dev Amean (all 6 / `ToyConveyor`) | all 6: `[72.0, 82.0]`; `ToyConveyor`: `[72.0, 83.0]` | **all 6: `73.05`; `ToyConveyor`: `76.83`** (eval `84.86`!) | **Hit** (both inside 80% interval) |
+| Axis D `ENS_RAW` dev `ToyConveyor` Δ vs `GS12f` | `[+0.10, +1.50]` (overall `[−0.10, +0.25]`) | **dev `ToyConveyor`: `+0.11`** (overall `−0.00`; eval `ToyConveyor` **`+1.04`**!) | **Hit** |
+| Eval unlock probability | ~85% | Unlocked via both `single` and `ens` (`stop = false`) | **Hit** |
+
+---
 
 ## Figures
 
-*(To be generated via `make_plots.py` after scoring completes.)*
+| figure | shows |
+|---|---|
+| ![](plots/fig1_axis_ablation.png) | Factorized dev (blue) and eval (orange) pooled Amean deltas across all Axis A/B/C/D and combined candidates for single-net (`C1ᵀ` baseline, left) and 12-net ensemble (`GS12f` baseline, right), with 95% eval clip-bootstrap CIs on `COMB_single` (`+0.88`) and `COMB_ens` (`+0.93`). Shows `GEO2_ldn_ratio` driving nearly all single-axis gains while Axis A calibrations fail. |
+| ![](plots/fig2_progression_cross_study.png) | Cross-study progression on pooled-ID (left) and per-ID (right) Amean from the OS-SCL paper and Phase-2 fresh incumbents (`R0`, `C1ᵀ`, `GS12f`, `X1f`) to Phase-3 zero-retraining upgrades (`COMB_single`, `COMB_ens`, and descriptive external `X1f_v2`), with published per-ID reference lines (PerMix TFSTgram, PerMix BEATs, AdaBEAM). |
+| ![](plots/fig3_per_machine_diagnosis.png) | Per-machine eval pooled Amean deltas comparing pure `GEO2_ldn_ratio` vs `COMB_*` on single networks (left) and 12-network ensembles (right, with 95% CIs). Highlights that `GEO2_ldn_ratio` improves all 6 machines monotonically (including `valve`), whereas `COMB_ens` surges `+4.36` on `ToyConveyor` and `+1.55` on `ToyCar` at the cost of `−1.67` on `valve`. |
+| ![](plots/fig4_single_seeds_and_raw_probe.png) | Left: seed-by-seed eval Amean for all 8 fresh `fc_nogain` seeds (`2060–2067`), showing 8/8 positive gains (`+0.71` to `+1.10`) and 6/8 individual networks beating 12-network `GS12f` (`95.03`). Right: standalone zero-NN `RAW_mel_maha` per-machine dev & eval Amean vs `GS12f`, illustrating how raw spectral statistics beat `GS12f` on eval `ToyConveyor` (`84.86` vs `84.16`) while sitting at chance (`52.24`) on transient `valve`. |
+
