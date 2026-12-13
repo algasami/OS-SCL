@@ -1,0 +1,82 @@
+{
+  "best_layer": {
+    "frozen": "L12",
+    "bt_arc": "Lmulti",
+    "bt_clean": "L12"
+  },
+  "b9_source_rule": {
+    "bt_arc:Lmulti": "B6_adabeam_k5",
+    "bt_clean:L12": "B6_adabeam_k5",
+    "bt_arc:L12": "B6_adabeam_k5"
+  },
+  "best_rule": {
+    "frozen": "B6_adabeam_k5",
+    "bt_arc": "B6_adabeam_k5",
+    "bt_clean": "B6_adabeam_k5"
+  },
+  "bt_arc_zKp_dev": {
+    "Amean": 90.797424758904,
+    "Amean_perID": 91.09735576767746
+  },
+  "best_single": {
+    "family": "bt_arc",
+    "layer": "Lmulti",
+    "rule": "B6_adabeam_k5",
+    "Amean": 94.67117947554208,
+    "Amean_perID": 94.71401873678603,
+    "delta_Amean": 3.873754716638075,
+    "delta_Amean_perID": 3.6166629691085745,
+    "eligible": true,
+    "unlock": true
+  },
+  "E0_X1f_dev": {
+    "Amean": 95.19215599573137,
+    "Amean_perID": 95.34795088513683
+  },
+  "GS12f_dev": {
+    "Amean": 95.00790197210458,
+    "Amean_perID": 95.14529835185687
+  },
+  "best_ens": {
+    "system": "E1_arc_adabeam",
+    "n_beats": 3,
+    "Amean": 95.47134627980303,
+    "Amean_perID": 95.63238763287103,
+    "delta_Amean": 0.27919028407166024,
+    "delta_Amean_perID": 0.2844367477342047,
+    "eligible": true,
+    "unlock": true
+  },
+  "ens_dev_Amean": {
+    "GS12f": 95.00790197210458,
+    "E0_X1f": 95.19215599573137,
+    "E1_arc_adabeam": 95.47134627980303,
+    "E2_clean_adabeam": 95.4044056369268,
+    "E3_frozen_adabeam": 95.18184585909324,
+    "E4_hybrid_arc_frozen": 95.26737266596574,
+    "E5_hybrid_lite": 95.27375475002776
+  },
+  "ens_dev_Amean_perID": {
+    "GS12f": 95.14529835185687,
+    "E0_X1f": 95.34795088513683,
+    "E1_arc_adabeam": 95.63238763287103,
+    "E2_clean_adabeam": 95.56224215562706,
+    "E3_frozen_adabeam": 95.33457823444743,
+    "E4_hybrid_arc_frozen": 95.42038536087244,
+    "E5_hybrid_lite": 95.40728603761686
+  },
+  "stop": false,
+  "checks": {
+    "dev_max_abs_vs_ensemble_g8": 4.400426863071516e-05,
+    "dev_bt_clean_p0_max_abs": 4.560338813064391e-05,
+    "BEATsASD_bt_arc_s2040_zKp_vs_ensemble_g8_max_abs": 3.637978807091713e-12,
+    "BEATsASD_bt_arc_s2041_zKp_vs_ensemble_g8_max_abs": 1.0367320783188916e-05,
+    "BEATsASD_bt_arc_s2042_zKp_vs_ensemble_g8_max_abs": 4.233287347776837e-06
+  },
+  "sha256": {
+    "dev_layers_csv": "83f19150f1ef6c94e96aa4546a4685338e56aab807af6bf7542497ad26c1c858",
+    "dev_backends_csv": "58f5444d4ed6848eb439b5c88b5cac82e17cdfc94e5cb44a74c8ed4275f4b59a",
+    "dev_ensembles_csv": "03660f203d9971daf8919dbcb5ca617e05679ab3bb3f3edefdfdb35c158f72bb"
+  },
+  "note": "Stage A (dev IDs only). Commit selection.json and dev_*.csv cleanly before score.py eval."
+}
