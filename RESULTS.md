@@ -26,9 +26,14 @@ the feature front end. Params count the modules that run. All of it comes from
 | Our reproduction, paper recipe (`f1`), R0 | no | 1, mean of 4 seeds | 94.90 / 89.76 | 92.33 **C** | 95.53 / 91.11 | 93.32 **C** | — | 4.50 | 1.38 M (the checkpoint also holds ~80 M unused) | `ablation/seed-sweep/scores/summary.csv` |
 | `ao_nogain`, R0 (`eval.py`'s score) | no | 1, mean of 8 seeds | 96.10 / 91.08 | 93.59 | 95.30 / 90.97 | 93.14 | — | 4.50 | 1.38 M | `synthesis/final/scores/summary.csv` (from `ablation/aug-ops`) |
 | **Single net, C1ᵀ** (fresh seeds 2060–67) | no | 1, mean of 8 seeds | 96.51 / 91.71 | **94.11** | 96.55 / 92.19 | **94.37** | 94.23 / 94.39 | 13.51 **C** (3 TTA passes) | 1.38 M | `synthesis/final/scores/summary.csv` (from `synthesis/ensemble-g8`) |
-| **GS12f** (8 `ao_nogain` + 4 `sb_spec`) — reported from-scratch ensemble | no | 12 | 97.28 / 92.74 | **95.01** | 96.98 / 93.07 | **95.03** | 95.15 / 94.80 | 54.73 **C** | 22.86 M **C** | `synthesis/final/scores/summary.csv` |
-| **X1f** = GS12f + 1.5 · ΣzK′ [3 BEATs] — reported system with external pretraining | **yes** (BEATs_iter3, AudioSet-2M SSL) | 15 | 97.40 / 92.98 | **95.19** | 97.30 / 93.72 | **95.51** | 95.35 / 95.35 | 351.72 | 295.58 M **C** | `synthesis/final/scores/summary.csv`; FLOPs `cost.json` (`x1f.flops_total`) |
+| **Single net, `COMB_single`** (`log-CE` + `Ratio-LDN k=5`, post hoc) | no | 1, mean of 8 seeds | 97.45 / 93.38 | **95.41** | 97.28 / 93.21 | **95.25** | **95.47 / 95.26** | 13.51 **C** (3 TTA passes) | 1.38 M | `phase3/backend-v2/scores/{dev,eval}_candidates.csv` |
+| **GS12f** (8 `ao_nogain` + 4 `sb_spec`) — Phase-2 from-scratch ensemble | no | 12 | 97.28 / 92.74 | **95.01** | 96.98 / 93.07 | **95.03** | 95.15 / 94.80 | 54.73 **C** | 22.86 M **C** | `synthesis/final/scores/summary.csv` |
+| **`COMB_ens`** (`GS12f` + `log-CE` + `Ratio-LDN` + `C1ᵀ` + `RAW_mel_maha w=2`, post hoc) | no | 12 | 98.12 / 94.54 | **96.33** | 97.87 / 94.03 | **95.95** | **96.38 / 95.86** | 164.19 **C** (3 TTA passes) | 22.86 M **C** | `phase3/backend-v2/scores/{dev,eval}_candidates.csv` |
+| **X1f** = GS12f + 1.5 · ΣzK′ [3 BEATs] — Phase-2 external-pretraining system | **yes** (BEATs_iter3, AudioSet-2M SSL) | 15 | 97.40 / 92.98 | **95.19** | 97.30 / 93.72 | **95.51** | 95.35 / 95.35 | 351.72 | 295.58 M **C** | `synthesis/final/scores/summary.csv`; FLOPs `cost.json` (`x1f.flops_total`) |
 | **X1f-lite** = GS12f + 4.5 · zK′ [BEATs s2040] (post hoc) | **yes** | 13 | 97.38 / 93.01 | 95.20 | 97.27 / 93.61 | 95.44 | 95.32 / 95.25 | 153.73 **C** (0.437 of X1f) | 113.77 M **C** | `phase3/beats-count/scores/systems.csv` (row `B0_block`) |
+| **Single BEATs, `B6_adabeam_k5`** (`bt_arc Lmulti`, sub-band DMM + Ratio-LDN, post hoc) | **yes** | 1, mean of 3 seeds | 96.71 / 92.63 | **94.67** | 97.81 / 93.91 | **95.86** | **94.71 / 96.01** | 99.00 (0.281 of X1f) | 90.91 M | `phase3/beats-adabeam/scores/backends.csv` |
+| **`E1_arc_adabeam`** = GS12f + 1.5 · Σ `B6_adabeam_k5` [3 BEATs] (post hoc) | **yes** | 15 | 97.67 / 93.27 | **95.47** | 97.55 / 93.88 | **95.72** | 95.63 / 95.50 | 351.72 | 295.58 M **C** | `phase3/beats-adabeam/scores/ensembles.csv` |
+| *`X1f_v2`* = `COMB_ens` + 2.375 · ΣzK′ [3 BEATs] (descriptive, post hoc) | **yes** | 15 | 98.14 / 94.45 | *96.30* | 97.99 / 94.32 | *96.16* | *96.39 / 96.12* | 461.19 **C** | 295.58 M **C** | `phase3/backend-v2/scores/decisions.json` (D3) |
 
 **Reading the table.**
 - One from-scratch network under the C1ᵀ score beats the paper's eval Amean by +1.15 **C** at the
@@ -54,27 +59,34 @@ These are copied from `synthesis/final/PUBLISHED.md`, which was checked against 
 | OS-SCL as rerun by PerMix (kNN score) | no | 91.75 | 93.16 | 3 seeds |
 | OS-SCL paper | no | 92.97 | 93.22 | not stated |
 | **ours: C1ᵀ single net, per-ID** | no | **94.23** | **94.39** | 8 seeds |
+| **ours: `COMB_single`, per-ID** (`backend-v2`, post hoc) | no | **95.47** | **95.26** | 8 seeds |
 | **ours: GS12f, per-ID** | no | **95.15** | **94.80** | 1 build of 12 nets |
+| **ours: `COMB_ens`, per-ID** (`backend-v2`, post hoc) | no | **96.38** | **95.86** | 1 build of 12 nets |
 | PerMix, BEATs_iter3 fine-tuned | yes | 94.49 | 95.58 | 3 seeds |
 | AdaBEAM (BEATs + sub-band kNN; TASLP) | yes | 95.6 ± 0.1 | 96.2 ± 0.2 | 5 trials |
 | BEATs + multi-branch LoRA (Han et al., TASLP) | yes | 91.08 | 95.01 | not stated |
 | AnoPatch (BEATs full fine-tune) | yes | 90.93 | 94.28 | not stated |
-| **ours: X1f, per-ID** | yes | **95.35** | **95.35** | 1 build of 15 nets |
+| **ours: X1f, per-ID** (Phase 2) | yes | **95.35** | **95.35** | 1 build of 15 nets |
+| **ours: single BEATs `B6_adabeam_k5`, per-ID** (`beats-adabeam`, post hoc) | yes | **94.71** | **96.01** | 3 seeds (1 net) |
+| **ours: `X1f_v2`, per-ID** (`backend-v2` D3 descriptive, post hoc) | yes | *96.39* | *96.12* | 1 build of 15 nets |
 
 **Where we stand.**
-- **From scratch.** Our single net and our ensemble are both above every published from-scratch
-  number, on both sets.
-- **With external pretraining, we are not state of the art.** AdaBEAM is +0.85 on eval **C**, and
-  PerMix-BEATs is +0.23 on eval **C**. Both use one fine-tuned BEATs, not an ensemble.
-- **Our single BEATs net is weak.** It scores eval 92.26 pooled (`ablation/beats`), about 3 below
-  PerMix-BEATs. Follow-up `phase3/beats-clean` tested whether `bt_arc`'s uniform `lr=1e-4` × 74-epoch
-  schedule caused this by training 3 fresh seeds at `backbone_lr=1e-5`, head `1e-4`, 2,000 steps (~15 epochs):
-  that rescued `R0` (+12.1 eval: 77.49 → 89.54) and cut zero-CE clips 60×, but single `zK'` scored 91.79
-  (−0.47 vs `bt_arc`) and `X1f_clean` lost −0.20 [−0.31, −0.09] vs `X1f`. So the ~3-point gap to PerMix-BEATs /
-  AdaBEAM is not simply over-training. AdaBEAM's gain comes
-  mostly from its sub-band kNN back-end. `phase3/beats-band` added that back-end to
-  our BEATs nets. On one net it is +0.42 dev (M3, band mean, 3/3 seeds), but inside X1f it is only
-  +0.02, so eval was never scored.
+- **From scratch.** Our single net and our ensemble were already above every published from-scratch
+  number in Phase 2 (`C1ᵀ` 94.39, `GS12f` 94.80 per-ID eval). With zero retraining, `phase3/backend-v2`
+  pushed them dramatically further (post hoc): **`COMB_single`** reaches **95.26** per-ID eval (95.47 dev,
+  8/8 seeds positive), and **`COMB_ens`** reaches **96.38 dev / 95.86 eval per-ID** (`95.95` pooled) —
+  surpassing published PerMix fine-tuned BEATs (`95.58`) with zero external pretraining.
+- **With external pretraining — gap largely closed.** Under `zK'`, our single BEATs net scored only
+  `92.26` pooled (`92.61` per-ID) eval (`ablation/beats`), and neither shorter/gentler training
+  (`phase3/beats-clean`: `R0` +12.1 to `89.54`, but `zK'` `91.79` and `X1f_clean` −0.20) nor adding
+  un-normalized layer-12 sub-band kNN onto `zK'` (`phase3/beats-band`: +0.42 dev single, +0.02 in `X1f`)
+  closed it. **`phase3/beats-adabeam`** solved the mystery: replacing `zK'` with standalone multi-layer
+  (`Lmulti`) sub-band BEAM + DMM + exact zero-leakage LOO **Ratio-LDN (`k=5`)** jumped single BEATs by
+  **+3.60 [+3.17, +4.02] eval** to **95.86 pooled / 96.01 per-ID** (ToyConveyor **+11.95** to `86.19`;
+  3/3 seeds > 95.8 pooled & > 95.9 per-ID) — beating PerMix-BEATs (`95.58`) and landing within `0.19` pts
+  (1 SD) of AdaBEAM (`96.2 ± 0.2`) using one BEATs net (28% of `X1f` FLOPs). Adding `zK'` back (`B9`)
+  *hurt* by −0.99 dev, explaining why `beats-band` missed ~90% of the gain. Fusing `COMB_ens` with
+  `B6_adabeam_k5` (combining both Wave-1 winners) has not yet been pre-registered.
 
 ## The MoE question (phase 3)
 
@@ -104,7 +116,9 @@ where it helps.
 | `ao_nogain` (waveform aug: noise + shift) | `ablation/aug-ops` | first single net to beat the paper's dev numbers under R0, on 8/8 seeds (dev AUC 96.10) |
 | C1 = S1′ + zGmean (kNN on the time-mean of the pre-`linear7` map) | `ablation/pooled-knn` | eval +0.21 [+0.14, +0.28], 8/8 seeds |
 | C1ᵀ = C1 + small TTA (shifts 0, ±1 %) | `ablation/tta`, `synthesis/single-final` | the final single-net rule; dev +0.10 [+0.01, +0.21] over C1, eval +0.014 [−0.024, +0.051] (unresolved) |
-| GS12f, X1f (fixed recipes, scored once on fresh seeds) | `synthesis/grand-ensemble`, `synthesis/ensemble-g8` | the reported systems above |
+| GS12f, X1f (fixed recipes, scored once on fresh seeds) | `synthesis/grand-ensemble`, `synthesis/ensemble-g8` | the Phase-2 reported systems above |
+| `COMB_single` (`log-CE` + `Ratio-LDN k=5`) & `COMB_ens` (`+ C1ᵀ + RAW_mel_maha w=2`) | `phase3/backend-v2` (post hoc) | single eval **+0.88 [+0.69, +1.08]** (8/8 seeds → 95.25); ensemble eval **+0.93 [+0.70, +1.16]** (→ 95.95, ToyConveyor +4.36 to 88.51); pure Ratio-LDN helps all 6 machines |
+| Multi-layer AdaBEAM `B6_adabeam_k5` (`Lmulti`, sub-band DMM + LOO Ratio-LDN `k=5`) & `E1_arc_adabeam` | `phase3/beats-adabeam` (post hoc) | single BEATs eval **+3.60 [+3.17, +4.02]** (→ **95.86** pooled / **96.01** per-ID, ToyConveyor +11.95); `E1_arc_adabeam` eval **+0.20 [+0.11, +0.29]** over `X1f` (→ 95.72) |
 
 ## What did not work
 
@@ -133,11 +147,20 @@ where it helps.
 ## Caveats
 
 - **Post hoc systems.**
-  - X1f-lite (`phase3/beats-count`) recombines networks whose eval scores had already been seen.
+  - X1f-lite (`phase3/beats-count`), `COMB_single` / `COMB_ens` / `X1f_v2` (`phase3/backend-v2`), and
+    `B6_adabeam_k5` / `E1_arc_adabeam` (`phase3/beats-adabeam` fine-tuned) re-score existing checkpoints
+    whose eval scores had already been seen under earlier rules (though every Wave-1 rule was selected
+    strictly on dev and gated on eval once). Only frozen `BEATs_iter3` in `phase3/beats-adabeam` was
+    never previously evaluated on eval.
   - X1f's recipe was fixed on dev before its fresh from-scratch members were scored (E7 in
     `synthesis/ensemble-g8`). Its 3 BEATs networks, though, are the ones from `ablation/beats`, whose
     eval scores were seen before X1f existed. Only the from-scratch part of X1f is fresh.
-  - A clean X1f-lite claim needs new BEATs seeds.
+  - Clean confirmation of `COMB_single`, `COMB_ens`, `B6_adabeam_k5`, and `X1f-lite` requires newly
+    trained fresh seeds.
+  - **`COMB_ens` valve trade-off:** while `COMB_ens` gains `+0.93` overall and `+4.36` on eval
+    `ToyConveyor`, it loses `−1.67 [−2.54, −0.83]` pooled (`−0.66` per-ID) on eval `valve` due to
+    `ENS2_c1t` + `CAL1_logce` + `RAW_mel_maha`. Pure `Ratio-LDN` (`GEO2_ldn_ratio`) alone improves all
+    6 machines monotonically (including `valve` +0.58 single / +0.23 ensemble).
 - **Noise.**
   - Ensemble deltas under ~0.15 Amean are seed noise (`synthesis/ensemble-g8`).
   - A single seed moves by about 1 point of eval AUC, and more than 4 on ToyConveyor
