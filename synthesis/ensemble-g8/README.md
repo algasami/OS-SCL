@@ -232,13 +232,15 @@ is negative in *every* subset; on seen seeds it was negative in 54 of 70.
 
 ## Figures
 
-`/home/f74134118/anaconda3/bin/python make_plots.py` (reads `scores/` and `../fresh-confirm/scores/`).
+`/home/f74134118/anaconda3/bin/python synthesis/ensemble-g8/make_plots.py` (reads `scores/` and `../fresh-confirm/scores/`).
 
 | figure | shows |
 |---|---|
-| `plots/fig1_ensembles.png` | dev and eval Amean of every system; the dev pick; the BEATs systems apart |
-| `plots/fig2_sb_spec.png` | left: GS12f − G8f and GS8 − G8f with bootstrap CIs; right: every count-matched 8-network subset against G8f |
+| `plots/fig1_ensembles.png` | dev and eval Amean of every system; the dev pick (`GS12f`); the BEATs systems apart |
+| `plots/fig2_sb_spec.png` | left: `GS12f − G8f` and `GS8 − G8f` with 95 % bootstrap CIs; right: every count-matched 8-network subset against `G8f` |
 | `plots/fig3_singles.png` | the eight fresh networks under R0 and C1ᵀ against the paper's Amean |
+| `plots/fig4_per_machine_deltas.png` | per-machine dev vs eval Δ Amean on a common scale for `GS12f − G8f` (`sb_spec` cancels on eval), `G8f − G4` (4→8 lifts valve & ToyConveyor), and `X1f − GS12f` (BEATs surges +2.27 on eval ToyCar) |
+| `plots/fig5_contrasts_vs_seen.png` | unified dev/eval forest plot of all 10 paired-bootstrap contrasts overlaid with seen-seed (`dryrun_p1`) CIs and the ±0.15 noise floor, contrasting BEATs (~3× 4→8 scaling), 4-net seed noise, `sb_spec` eval null, and cross-seed replication |
 
 ## Record
 

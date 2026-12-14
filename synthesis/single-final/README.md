@@ -338,13 +338,16 @@ three-term sum did not dilute TTA. On dev, C1ᵀ's gain over C1 (+0.10) equals T
 ## Figures
 
 `/home/f74134118/anaconda3/bin/python synthesis/single-final/make_plots.py` reads `scores/` only
-(or `bash synthesis/single-final/run.sh plots`).
+(plus cross-study `../fresh-confirm/scores/single.csv` and `../ensemble-g8/scores/single.csv` for
+`fig5`, degrading gracefully if absent; or `bash synthesis/single-final/run.sh plots`).
 
 | figure | shows |
 |---|---|
 | `plots/fig1_delta.png` | C1ᵀ − C1 Amean by stage (gate, confirm, dev 8, eval 8): per-seed dots, paired 95 % bootstrap, seeds positive; orange ticks are S1′ᵀ − C1. Dev +0.10 (8/8), eval +0.01 (5/8) |
 | `plots/fig2_per_machine.png` | C1ᵀ − C1 AUC per machine, dev and eval, with seed dots. ToyCar and ToyConveyor gain on dev. **[review 2026-11-09]** The original caption said "on both sets", but eval (+0.10 / +0.09, 1/8 and 2/8 seeds negative) is flat within seed noise; eval valve −0.09 |
 | `plots/fig3_absolute.png` | 8-seed Amean of S1′, S1′ᵀ, C1, C1ᵀ on dev and eval, with seed dots and the paper line |
+| `plots/fig4_perid_calibration.png` | Explanatory diagnostic across all 41 machine IDs (`perid_delta.csv` + `summary.csv`): per-ID `dAUC` (`n_pos/8` consistency) vs pooled machine `dAUC` & `dpAUC` on dev/eval, and per-ID `dAUC` vs baseline C1 AUC. Exposes the eval `valve` calibration paradox (−0.09 pooled AUC, −0.37 pooled pAUC despite 3/3 IDs ≥ 0) and shows gains concentrate in weak IDs (< 97% C1 AUC: 12/13 gain, mean +0.13, led by dev ToyCar `id_01`, eval ToyCar `id_05`, and 6/6 ToyConveyor IDs) |
+| `plots/fig5_additivity_and_fresh.png` | Explanatory + cross-study check: (a) paired 2×2 additivity of TTA on `S1′` vs `C1` (seen seeds 2040–47: dev +0.112 vs +0.098, no dilution; both shrink on eval to +0.046 vs +0.014); (b) seen (2040–47) vs fresh (2060–67, `fresh-confirm` + `ensemble-g8`) per-seed `C1ᵀ − C1`, replicating dev (+0.098 → +0.119, 8/8) and small positive eval edge (+0.014, 5/8 → +0.026, 6/8) |
 
 ## Using the adopted rule (for `fresh-confirm`)
 

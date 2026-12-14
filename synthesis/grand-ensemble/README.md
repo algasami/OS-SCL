@@ -456,6 +456,8 @@ F1k (bar)        A8 + B3 w 1       97.21 93.30 94.20 95.25 | 97.72  88.99       
 | `plots/fig2_diversity.png` | between-type score correlation (type-mean S1′ within machine ID, averaged), dev and eval. `sb_spec` is the least correlated strong type; BEATs is far from everything |
 | `plots/fig3_selection.png` | GREEDY's dev trace with its eval prefixes (descriptive), and O1's 20 split-halves: selection-half vs held-out Δ over G8, by half-A pick |
 | `plots/fig4_machines.png` | per-machine Δ Amean, dev vs eval: GS12 − G8 (from scratch) and X1 − F1k (with external pretraining) |
+| `plots/fig5_x1_weight_sweep.png` | WITH EXTERNAL PRETRAINING (D2): dev & eval Amean across BEATs ratio `r ∈ {0 (GS12), 3/8, 3/4, 3/2}` against achromatic `F1k` bars with paired 95% CIs vs `F1k` (dev picks `r = 3/8`, eval peaks at `r = 3/4`), and the eval ToyCar vs ToyConveyor AUC trade-off showing heavier BEATs weight lifting ToyCar while eroding ToyConveyor |
+| `plots/fig6_pool_reversal.png` | explanatory/diagnostic for D3: single-member dev vs eval Amean across all 53 pool members by type (`P, Ga, E, PM, O` lag by ~1.3 pts on dev yet match on eval), and per-machine ΔAUC of `FAST42 − GS12` and `ALL50 − GS12` (dev vs eval) proving the rank reversal comes from an eval ToyCar gain (+1.34 / +1.47 AUC) unobservable on dev |
 
 ## Files
 

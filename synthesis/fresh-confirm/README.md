@@ -334,3 +334,5 @@ was rescored.
 | `plots/fig2_ensembles.png` | G4, GS8 and X1 on fresh seeds beside the same builds on seeds 2040–2043 |
 | `plots/fig3_f4b_type_vs_count.png` | the 36 count-matched 2 G + 2 S ensembles minus G4, fresh and phase 1, with GS8 marked |
 | `plots/fig4_machines.png` | per machine type, fresh C1ᵀ Amean minus the phase-1 mean |
+| `plots/fig5_spec_regression_diag.png` | `fc_spec` regression diagnostic: per-machine S1′ AUC shift vs Phase-1 `sb_spec` (dev & eval, pinpointing valve and eval slider drops) alongside EMA `valid_loss` (`curve.csv`) and dev `valve_AUC` (`probe.csv`) trajectories confirming normal optimization convergence |
+| `plots/fig6_ensemble_machines_and_f2.png` | per-machine Δ Amean for `GS8 − G4` and `X1 − GS8` on a shared point scale (eval fan/pump vs valve/ToyConveyor cancellation for `GS8`; eval ToyCar +2.31 for `X1`) alongside the 4-metric `F2` joint pass criterion vs paper per fresh seed (`C1ᵀ` 4/4 vs `R0` 1/4) |
