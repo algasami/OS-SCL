@@ -517,3 +517,5 @@ so the expected gain is small. It is left for a separate decision.
 | `plots/fig2_train_margin_acc.png` | train top-1 at m = 0.4 vs epoch, with the student-margin schedule |
 | `plots/fig3_geometry.png` | diag geometry: cos to own class vs margin accuracy, e60/e100/final, against the registered trap points |
 | `plots/fig4_auc.png` | eval.py dev/eval AUC per seed, warm-up vs registered |
+| `plots/fig5_verdicts_and_mechanism_split.png` | **headline + explanatory:** forest plot of pre-registered V1/V4 contrasts (`W6−W2`, `W7−W2`, `W2`, `R1`, `R2`, dev & eval, Welch ±SE against `+1.0` / `−0.20` bars) and two-gains decomposition (saved `model.pth` vs final-epoch `probe.csv` dev AUC with mean last-saved epoch from `curve.csv`) |
+| `plots/fig6_per_machine_delta.png` | **explanatory/diagnostic:** paired per-machine Δ AUC (`mw_* − nl_*`, 4-seed mean + per-seed dots) for `f6`, `f7`, and control `f2` on dev & eval, showing gains concentrate in stationary machines (`valve`, `slider`, `pump`) while `ToyConveyor` stays noisy/negative |

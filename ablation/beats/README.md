@@ -406,14 +406,15 @@ bash ablation/beats/run.sh curves     # config.json + curve.csv into scores/, pl
 
 ## Figures
 
-Rendered by `make_plots.py` from `scores/`; titles are computed from the data.
+Rendered by `make_plots.py` from committed `scores/` (with optional cross-study context from `ablation/pooled-knn/scores/` and `phase3/beats-clean/scores/`); titles are computed from the data.
 
 | figure | shows |
 |---|---|
-| `plots/fig1_single_per_machine.png` | per-machine Amean, dev and eval: BEATs (selected rule, seeds as dots) vs our C1 single model (8 seeds) vs AnoPatch's published numbers |
+| `plots/fig1_single_per_machine.png` | per-machine Amean, dev and eval: BEATs (selected rule `zKp`, seeds as dots) vs our C1 single model (8 seeds) vs AnoPatch's published numbers |
 | `plots/fig2_rules.png` | overall Amean of every BEATs scoring rule (R0, AnoPatch kNN, z kNN, S1′, C1b) per seed, dev and eval, with our C1 as a reference line |
-| `plots/fig3_fusion.png` | per-machine Δ Amean of F1, F2 and the secondary F1k vs E2′[A8], dev and eval |
-| `plots/fig4_curves.png` | training and validation ArcFace loss and validation accuracy per optimizer step |
+| `plots/fig3_fusion.png` | per-machine Δ Amean of F1, F2 and the secondary CE-free F1k vs E2′[A8], dev and eval |
+| `plots/fig4_curves.png` | training and validation ArcFace CE loss and 41-ID validation accuracy per optimizer step across the 3 seeds |
+| `plots/fig5_d2_fusion_checks.png` | D2 fusion checks and 1-seed incremental stability: overall dev/eval Δ Amean with paired 95% bootstrap CIs and D2 gates for F1, F2, and CE-free F1k (left); paired 1-seed eval additions across `s2040..2042` (right), with cross-study note on the `phase3/beats-clean` `X1f_clean` follow-up |
 
 ## Files
 

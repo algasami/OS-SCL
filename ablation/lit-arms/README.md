@@ -375,8 +375,10 @@ case where no arm passes D1. These are user decisions, not taken here:
 
 | figure | what it shows |
 |---|---|
-| `plots/fig1_auc.png` | dev and eval AUC per seed for the base and each arm; bar = mean. `aug` separates on dev, not on eval |
-| `plots/fig2_contrasts.png` | each arm's Δ against `fr_f1`: mean, ±1 se, bootstrap 95%, paired Δs, and the D1 bars |
-| `plots/fig3_machines.png` | Δ per machine type. `aug`'s dev gain is ToyCar, ToyConveyor and pump; eval ToyCar goes the other way |
-| `plots/fig4_probe.png` | dev AUC probe every 5 epochs, arm vs base. Diagnostic only; never used to pick a checkpoint |
-| `plots/fig5_replication.png` | D2: `aug` on fresh seeds 2044–47 next to stage 1 and the base, with the R1/R2 bars. Dev repeats (+0.90), eval does not (−0.03) |
+| `plots/fig1_auc.png` | dev and eval AUC per seed (R0) for `fr_f1` and each Stage-1 arm (`2040–43`); bar = mean. `aug` separates on dev (+0.84), `gate` and `eca` stay flat |
+| `plots/fig2_contrasts.png` | Stage-1 Δ vs `fr_f1` (R0): mean, ±1 Welch se, bootstrap 95%, seed-paired Δs, and D1 bars (dev ≥ +0.20, eval ≥ 0); only `aug` passes |
+| `plots/fig3_machines.png` | Stage-1 per-machine Δ AUC vs `fr_f1` (R0). `aug` gains on dev ToyCar (+1.89), ToyConveyor (+1.96), and pump (+1.13), but drops −2.34 on eval ToyCar |
+| `plots/fig4_probe.png` | dev AUC probe every 5 epochs, arm vs `fr_f1`; `aug` separates by epoch ~175. Diagnostic only; never used for selection |
+| `plots/fig5_replication.png` | D2: `aug` on fresh seeds `2044–47` next to Stage 1 and `fr_f1` with R1/R2 bars. Dev repeats (+0.90), eval does not (−0.03) |
+| `plots/fig6_s1p_vs_paper.png` | **Headline + cross-study:** R0 (S0) vs S1′ across `fr_f1`, `gate`, `eca`, `aug` Stage 1 (`2040–43`), and `aug` fresh replication (`2044–47`) on all 4 paper single-model metrics (`scores/s1p.csv`) against paper targets and `../confirm-seeds` N4 S1′ means; `aug` clears all 3 paper dev targets on 4/4 fresh seeds and eval on 3/4 |
+| `plots/fig7_aug_machine_replication.png` | **Diagnostic:** per-machine Δ AUC (`la_aug − fr_f1` mean) comparing Stage 1 (`2040–43`) vs Stage 2 (`2044–47`) on dev (blue) and eval (orange) with individual seed dots; shows ToyCar's dev (+1.89/+2.06, 8/8 > 0) vs eval (−2.34/−1.87, 8/8 < 0) sign-flip is systematic, motivating `../aug-ops` |

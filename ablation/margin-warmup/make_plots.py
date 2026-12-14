@@ -43,6 +43,7 @@ BAND = '#efeeea'
 BLUE, ORANGE, GREEN = '#2a78d6', '#eb6834', '#1baf7a'
 SEEDS = (2040, 2041, 2042, 2043)
 HOLD, RAMP_END, M_FINAL = 60, 120, 0.4      # the registered schedule, --m_warmup 60,120
+MACHINES = ('valve', 'slider', 'pump', 'fan', 'ToyCar', 'ToyConveyor')
 
 # (arm, label, colour)
 ARMS = [('f6', 'TF only', ORANGE), ('f7', 'T only', GREEN), ('f2', 'Log-Mel only (control)', INK_2),
@@ -57,6 +58,15 @@ plt.rcParams.update({
     'axes.linewidth': 0.8, 'grid.color': GRID, 'grid.linewidth': 0.7,
     'xtick.major.size': 0, 'ytick.major.size': 0, 'legend.frameon': False,
 })
+
+
+def fmt_signed(v, decimals=1):
+    return f'{v:+.{decimals}f}'.replace('-', '−')
+
+
+def label_colour(col):
+    """Keep aqua (#1baf7a) and achromatic arm labels in high-contrast dark ink."""
+    return INK if col in (GREEN, INK_2) else col
 
 
 def rows(path):
@@ -93,13 +103,27 @@ def overall(fix, arm, seed, ds):
     return None
 
 
+def machine_auc(fix, arm, seed, ds):
+    r = table(fix, arm, seed, f'eval_{ds}.csv')
+    out = {}
+    for x in r or []:
+        if x['scope'] == 'machine':
+            out[x['machine']] = 100 * float(x['AUC'])
+    return out or None
+
+
 def values(fix, arm, ds):
     v = [overall(fix, arm, s, ds) for s in SEEDS]
     return {s: x for s, x in zip(SEEDS, v) if x is not None}
 
 
+def welch_se(*groups):
+    """Welch SE for a linear combination (±1 weights) of independent sample means."""
+    return float(np.sqrt(sum(np.var(g, ddof=1) / len(g) for g in groups)))
+
+
 def save(fig, fname):
-    fig.savefig(os.path.join(PLOTS, fname), dpi=160, bbox_inches='tight')
+    fig.savefig(os.path.join(PLOTS, fname), dpi=170, bbox_inches='tight')
     plt.close(fig)
     print('wrote', fname)
 
@@ -142,8 +166,8 @@ def fig1():
         for fix, y in ys.items():
             v = ends[(arm, fix)]
             end_label(ax, 300, y, f'{"warm-up" if fix else "reg."} {np.mean(v):.1f}'
-                      + (f'\nn={len(v)}' if len(v) > 1 else ''), col)
-        ax.set_title(label, loc='left', fontsize=9.5, color=col if col != INK_2 else INK)
+                      + (f'\nn={len(v)}' if len(v) > 1 else ''), label_colour(col))
+        ax.set_title(label, loc='left', fontsize=9.5, color=label_colour(col))
         ax.set_xlim(0, 300)
         ax.set_xlabel('epoch')
         ax.grid(axis='y')
@@ -154,7 +178,8 @@ def fig1():
     deltas = [(lab, np.mean(ends[(a, True)]) - np.mean(ends[(a, False)]))
               for a, lab, _ in arms if (a, True) in ends and (a, False) in ends]
     if deltas:
-        t = 'Final probe AUC, warm-up − registered: ' + ', '.join(f'{lab.split(" (")[0]} {d:+.1f}' for lab, d in deltas)
+        t = ('Final probe AUC, warm-up − registered: '
+             + ', '.join(f'{lab.split(" (")[0]} {fmt_signed(d, 1)}' for lab, d in deltas))
     else:
         t = 'Probe dev AUC under the margin warm-up (registered runs not found)'
     fig.suptitle(t, x=0.01, ha='left', fontsize=11, y=1.03)
@@ -201,9 +226,9 @@ def fig2():
                     trapped.append(label)
         ep = np.linspace(0, 300, 601)     # the margin shares the axis: both run 0 to 0.4
         ax.plot(ep, np.clip((ep - HOLD) / (RAMP_END - HOLD), 0, 1) * M_FINAL, color=MUTED, lw=1.1, ls=':')
-        ax.annotate('student m', (HOLD + 0.5 * (RAMP_END - HOLD), M_FINAL / 2), xytext=(6, -2),
-                    textcoords='offset points', fontsize=7, color=INK_2, ha='left', va='top')
-        ax.set_title(label, loc='left', fontsize=9.5, color=col if col != INK_2 else INK)
+        ax.annotate('student m', (HOLD + 0.5 * (RAMP_END - HOLD), M_FINAL / 2), xytext=(-6, 4),
+                    textcoords='offset points', fontsize=7, color=INK_2, ha='right', va='bottom')
+        ax.set_title(label, loc='left', fontsize=9.5, color=label_colour(col))
         ax.set_xlim(0, 300)
         ax.set_xlabel('epoch (printed only when valid loss improves)')
         ax.grid(axis='y')
@@ -317,18 +342,320 @@ def fig4():
         ax.set_xticks([i * 2.6 + j for i in range(len(have)) for j in (0, 1)],
                       [f'{short[a[0]]}\n{"reg." if j == 0 else "warm-up"}'
                        for a in have for j in (0, 1)], fontsize=7.5)
+        ax.set_xlim(-0.55, (len(have) - 1) * 2.6 + 1.85)
         ax.grid(axis='y')
         ax.set_ylabel(f'{ds} AUC (%), eval.py R0, m = 0.4')
     parts = []
     for arm, label, _ in have:
         a, b = values(True, arm, 'dev'), values(False, arm, 'dev')
         if a and b:
-            parts.append(f'{label.split(" (")[0]} {np.mean(list(a.values())) - np.mean(list(b.values())):+.1f}')
+            d = np.mean(list(a.values())) - np.mean(list(b.values()))
+            parts.append(f'{label.split(" (")[0]} {fmt_signed(d, 1)}')
     fig.suptitle('Dev AUC, warm-up − registered: ' + ', '.join(parts) if parts else 'AUC per seed',
                  x=0.01, ha='left', fontsize=11, y=1.03)
     fig.text(0.01, -0.06, 'Hollow: registered ../no-logmel run (fixed m = 0.4). Filled: --m_warmup 60,120. '
              'Bar: mean over the seeds present. LM = Log-Mel only, the control.', fontsize=7.5, color=INK_2)
     save(fig, 'fig4_auc.png')
+
+
+# ---------------------------------------------------------------- fig5: verdicts & mechanism split
+def fig5():
+    arms_req = ('f2', 'f6', 'f7')
+    evals = {}
+    for arm in arms_req:
+        for fix in (False, True):
+            for ds in ('dev', 'eval'):
+                v = values(fix, arm, ds)
+                if len(v) < 2:
+                    print(f'skip fig5: insufficient eval_{ds}.csv for {"mw" if fix else "nl"}_{arm}')
+                    return
+                evals[(fix, arm, ds)] = np.array([v[s] for s in SEEDS if s in v])
+
+    # Load final-epoch probe AUC and last-saved epoch from curve.csv (dev only)
+    probes, last_eps = {}, {}
+    for arm in arms_req:
+        for fix in (False, True):
+            p_list, e_list = [], []
+            for s in SEEDS:
+                pr = table(fix, arm, s, 'probe.csv')
+                cv = table(fix, arm, s, 'curve.csv')
+                if not pr or not cv:
+                    print(f'skip fig5: missing probe.csv/curve.csv for {"mw" if fix else "nl"}_{arm}_s{s}')
+                    return
+                p_list.append(100 * float(pr[-1]['AUC']))
+                e_list.append(int(cv[-1]['epoch']))
+            probes[(fix, arm)] = np.array(p_list)
+            last_eps[(fix, arm)] = np.array(e_list)
+
+    # Pre-registered contrasts (4-seed means, Welch ±SE)
+    contrasts = []
+    specs = [
+        ('W6 − W2', 'TF trap-specific', 'V1 PASS',
+         lambda ds: (evals[(True, 'f6', ds)].mean() - evals[(False, 'f6', ds)].mean()
+                     - (evals[(True, 'f2', ds)].mean() - evals[(False, 'f2', ds)].mean()),
+                     welch_se(evals[(True, 'f6', ds)], evals[(False, 'f6', ds)],
+                              evals[(True, 'f2', ds)], evals[(False, 'f2', ds)]))),
+        ('W7 − W2', 'T trap-specific', 'V1 PASS',
+         lambda ds: (evals[(True, 'f7', ds)].mean() - evals[(False, 'f7', ds)].mean()
+                     - (evals[(True, 'f2', ds)].mean() - evals[(False, 'f2', ds)].mean()),
+                     welch_se(evals[(True, 'f7', ds)], evals[(False, 'f7', ds)],
+                              evals[(True, 'f2', ds)], evals[(False, 'f2', ds)]))),
+        ('W2', 'Log-Mel control', 'neutral',
+         lambda ds: (evals[(True, 'f2', ds)].mean() - evals[(False, 'f2', ds)].mean(),
+                     welch_se(evals[(True, 'f2', ds)], evals[(False, 'f2', ds)]))),
+        ('R1', 'mw_f6 − mw_f2', 'V4 FAIL',
+         lambda ds: (evals[(True, 'f6', ds)].mean() - evals[(True, 'f2', ds)].mean(),
+                     welch_se(evals[(True, 'f6', ds)], evals[(True, 'f2', ds)]))),
+        ('R2', 'mw_f7 − mw_f6', 'T vs TF',
+         lambda ds: (evals[(True, 'f7', ds)].mean() - evals[(True, 'f6', ds)].mean(),
+                     welch_se(evals[(True, 'f7', ds)], evals[(True, 'f6', ds)]))),
+    ]
+    by_key = {}
+    for key, sub, verdict, fn in specs:
+        d_val, d_se = fn('dev')
+        e_val, e_se = fn('eval')
+        contrasts.append((key, sub, verdict, d_val, d_se, e_val, e_se))
+        by_key[key] = {'dev': (d_val, d_se), 'eval': (e_val, e_se)}
+
+    # Data-backed assertions matching pre-registered verdict rules and mechanism split
+    assert by_key['W6 − W2']['dev'][0] >= 1.0 and by_key['W6 − W2']['eval'][0] > 0.0
+    assert by_key['W7 − W2']['dev'][0] >= 1.0 and by_key['W7 − W2']['eval'][0] > 0.0
+    assert abs(by_key['W2']['dev'][0]) < 0.5 and abs(by_key['W2']['eval'][0]) < 0.5
+    assert by_key['R1']['dev'][0] < -0.20 and by_key['R1']['eval'][0] < -0.20
+    f7_ckpt_gap = probes[(False, 'f7')].mean() - evals[(False, 'f7', 'dev')].mean()
+    f6_end_gain = evals[(True, 'f6', 'dev')].mean() - evals[(False, 'f6', 'dev')].mean()
+    assert f7_ckpt_gap > 7.0
+    assert f6_end_gain > 1.0
+
+    fig, (axL, axR) = plt.subplots(1, 2, figsize=(12.2, 4.8), gridspec_kw={'width_ratios': [1.08, 1.0]})
+    fig.subplots_adjust(wspace=0.30)
+
+    # ---- Left panel: forest plot of pre-registered contrasts (dev blue, eval orange)
+    ys = np.array([4.3, 3.3, 2.3, 1.0, 0.0])
+    axL.axvline(0.0, color=INK, lw=0.85, zorder=1)
+    # V1 bar (+1.0) governs the two V1 trap-specific rows; V4 bar (-0.20) governs lower residual block
+    axL.plot([1.0, 1.0], [2.78, 4.85], color=INK_2, lw=1.0, ls='--', zorder=1)
+    axL.text(1.25, 4.80, 'V1 bar (+1.0)', fontsize=7.5, color=INK_2, ha='left', va='top')
+    axL.plot([-0.20, -0.20], [-0.55, 1.55], color=INK_2, lw=1.0, ls=':', zorder=1)
+    axL.text(-0.45, -0.48, 'V4 bar (−0.20)', fontsize=7.5, color=INK_2, ha='right', va='bottom')
+    axL.axhline(1.65, color=GRID, lw=0.9, ls='-', zorder=0)
+
+    for y, (key, sub, verdict, dv, dse, ev, ese) in zip(ys, contrasts):
+        for dy, val, se, col, mk in ((0.14, dv, dse, BLUE, 'o'), (-0.14, ev, ese, ORANGE, 's')):
+            axL.errorbar(val, y + dy, xerr=se, fmt=mk, color=col, mfc=col, mec=col,
+                         ms=5.2, lw=1.4, capsize=2.6, capthick=1.1, zorder=4)
+            txt = fmt_signed(val, 1)
+            if val >= 0:
+                axL.annotate(txt, (val + se, y + dy), xytext=(4, 0), textcoords='offset points',
+                             va='center', ha='left', fontsize=7.5, color=col)
+            else:
+                axL.annotate(txt, (val - se, y + dy), xytext=(-4, 0), textcoords='offset points',
+                             va='center', ha='right', fontsize=7.5, color=col)
+        if verdict in ('V1 PASS', 'V4 FAIL', 'neutral'):
+            axL.text(18.0, y, verdict, va='center', ha='right', fontsize=7.5,
+                     color=INK if verdict != 'neutral' else INK_2,
+                     fontweight='bold' if verdict != 'neutral' else 'normal')
+
+    axL.set_yticks(ys)
+    axL.set_yticklabels([f'{k}\n({sub})' for k, sub, *_ in contrasts], fontsize=8)
+    axL.set_xlim(-12.2, 18.6)
+    axL.set_ylim(-0.62, 4.95)
+    axL.set_xlabel('Δ overall AUC (pts, 4-seed mean ± Welch SE)')
+    axL.grid(axis='x')
+    axL.set_title('Pre-registered contrasts: V1 passes, V4 fails', loc='left', fontsize=9.8, color=INK)
+    # Minimal inline legend for dev/eval in upper-left whitespace
+    axL.plot([], [], 'o-', color=BLUE, ms=5, lw=1.4, label='dev')
+    axL.plot([], [], 's-', color=ORANGE, ms=5, lw=1.4, label='eval')
+    axL.legend(loc='upper left', fontsize=8, handlelength=1.4, borderaxespad=0.4)
+
+    # ---- Right panel: "two different gains" decomposition (saved model.pth vs ep-300 probe)
+    arm_meta = [
+        ('f2', 'Log-Mel (f2)\ncontrol', INK_2),
+        ('f6', 'TF only (f6)\nend-state gain', ORANGE),
+        ('f7', 'T only (f7)\nckpt-selection trap', GREEN),
+    ]
+    xs_group = np.array([0.0, 2.3, 4.6])
+    for x0, (arm, xlab, col) in zip(xs_group, arm_meta):
+        lcol = label_colour(col)
+        s_nl = evals[(False, arm, 'dev')].mean()
+        p_nl = probes[(False, arm)].mean()
+        s_mw = evals[(True, arm, 'dev')].mean()
+        p_mw = probes[(True, arm)].mean()
+        ep_nl = last_eps[(False, arm)].mean()
+        ep_mw = last_eps[(True, arm)].mean()
+
+        x_nl_s, x_nl_p = x0 - 0.44, x0 - 0.14
+        x_mw_s, x_mw_p = x0 + 0.14, x0 + 0.44
+
+        # Connect saved -> ep-300 within each regime, and bridge nl ep-300 -> mw saved
+        axR.plot([x_nl_s, x_nl_p], [s_nl, p_nl], color=col, lw=1.8, ls='-', alpha=0.8, zorder=2)
+        axR.plot([x_nl_p, x_mw_s], [p_nl, s_mw], color=MUTED, lw=1.0, ls=':', zorder=1)
+        axR.plot([x_mw_s, x_mw_p], [s_mw, p_mw], color=col, lw=1.8, ls='-', zorder=2)
+
+        # Markers: hollow = reg (nl), filled = warm-up (mw); circle = saved model.pth, square = ep-300 probe
+        axR.scatter([x_nl_s], [s_nl], s=54, marker='o', color=SURFACE, edgecolor=col, lw=1.6, zorder=4)
+        axR.scatter([x_nl_p], [p_nl], s=44, marker='s', color=SURFACE, edgecolor=col, lw=1.5, zorder=4)
+        axR.scatter([x_mw_s], [s_mw], s=54, marker='o', color=col, edgecolor=col, lw=1.4, zorder=4)
+        axR.scatter([x_mw_p], [p_mw], s=44, marker='s', color=col, edgecolor=col, lw=1.4, zorder=4)
+
+        # Direct value + last-saved-epoch annotations tailored per arm for crisp zero-overlap layout
+        if arm == 'f2':
+            axR.annotate(f'{s_nl:.1f}\n(ep {ep_nl:.0f})', (x_nl_s, s_nl), xytext=(-2, -16),
+                         textcoords='offset points', ha='center', va='top', fontsize=7.2, color=lcol)
+            axR.annotate(f'{s_mw:.1f}\n(ep {ep_mw:.0f})', (x_mw_s, s_mw), xytext=(8, 9),
+                         textcoords='offset points', ha='center', va='bottom', fontsize=7.2, color=lcol)
+            axR.text(x0, s_nl - 5.2, f'Δ saved {fmt_signed(s_mw - s_nl, 1)}',
+                     ha='center', va='top', fontsize=7.3, color=INK_2)
+        elif arm == 'f6':
+            axR.annotate(f'{s_nl:.1f}\n(ep {ep_nl:.0f})', (x_nl_s, s_nl), xytext=(-4, -14),
+                         textcoords='offset points', ha='center', va='top', fontsize=7.2, color=lcol)
+            axR.annotate(f'{s_mw:.1f}\n(ep {ep_mw:.0f})', (x_mw_s, s_mw), xytext=(8, 8),
+                         textcoords='offset points', ha='center', va='bottom', fontsize=7.2, color=lcol)
+            axR.annotate(f'{fmt_signed(s_mw - s_nl, 1)} saved\n({fmt_signed(p_mw - p_nl, 1)} end-state)',
+                         (x0 + 0.05, p_mw + 4.4), ha='center', va='bottom', fontsize=7.3, color=lcol)
+        elif arm == 'f7':
+            axR.annotate(f'{s_nl:.1f}\n(ep {ep_nl:.0f})', (x_nl_s, s_nl), xytext=(0, -11),
+                         textcoords='offset points', ha='center', va='top', fontsize=7.2, color=lcol)
+            axR.annotate(f'{p_nl:.1f}', (x_nl_p, p_nl), xytext=(-4, 7),
+                         textcoords='offset points', ha='right', va='bottom', fontsize=7.2, color=lcol)
+            axR.annotate(f'{s_mw:.1f}\n(ep {ep_mw:.0f})', (x_mw_s, s_mw), xytext=(10, 8),
+                         textcoords='offset points', ha='center', va='bottom', fontsize=7.2, color=lcol)
+            # Bracket-like callout for the ~8-pt checkpoint-selection trap
+            axR.annotate(f'+{p_nl - s_nl:.1f} pts\nckpt trap',
+                         xy=((x_nl_s + x_nl_p) / 2, (s_nl + p_nl) / 2),
+                         xytext=(x0 + 0.12, s_nl + 2.2),
+                         arrowprops=dict(arrowstyle='->', color=INK_2, lw=0.9, shrinkA=2, shrinkB=4),
+                         ha='left', va='center', fontsize=7.3, color=INK, fontweight='bold')
+            axR.text(x0 + 0.25, p_mw + 4.9, f'+{p_mw - p_nl:.1f} end-state',
+                     ha='center', va='bottom', fontsize=7.2, color=INK_2)
+
+    axR.set_xticks(xs_group)
+    axR.set_xticklabels([xlab for _, xlab, _ in arm_meta], fontsize=8)
+    axR.set_xlim(-0.95, 5.65)
+    axR.set_ylim(64.5, 98.8)
+    axR.set_ylabel('dev AUC (%), 4-seed mean')
+    axR.grid(axis='y')
+    axR.set_title('Two different gains: saved model.pth vs ep-300 probe', loc='left', fontsize=9.8, color=INK)
+    # Marker legend in lower-left whitespace
+    leg_h = [
+        plt.Line2D([], [], marker='o', ls='none', mfc=SURFACE, mec=INK_2, ms=6, lw=1.4, label='reg. model.pth'),
+        plt.Line2D([], [], marker='s', ls='none', mfc=SURFACE, mec=INK_2, ms=5.5, lw=1.4, label='reg. ep-300 probe'),
+        plt.Line2D([], [], marker='o', ls='none', mfc=INK_2, mec=INK_2, ms=6, label='warm-up model.pth'),
+        plt.Line2D([], [], marker='s', ls='none', mfc=INK_2, mec=INK_2, ms=5.5, label='warm-up ep-300 probe'),
+    ]
+    axR.legend(handles=leg_h, loc='lower left', fontsize=7.4, ncol=1, handletextpad=0.4, borderaxespad=0.4)
+
+    r1_d, r1_e = by_key['R1']['dev'][0], by_key['R1']['eval'][0]
+    w6_d, w7_d = by_key['W6 − W2']['dev'][0], by_key['W7 − W2']['dev'][0]
+    fig.suptitle(
+        f'V1 holds (W6−W2 {fmt_signed(w6_d, 1)}, W7−W2 {fmt_signed(w7_d, 1)} dev), '
+        f'V4 fails (R1 {fmt_signed(r1_d, 1)}/{fmt_signed(r1_e, 1)}); '
+        f'f7 gains via ckpt selection (~{f7_ckpt_gap:.0f} pts), f6 via end state',
+        x=0.01, ha='left', fontsize=10.5, y=1.02)
+    fig.text(0.01, -0.05,
+             'Left: 4-vs-4 contrasts on eval.py R0 overall AUC with Welch ±SE bars (n=4 seeds: 2040–2043). '
+             'Right: paired dev AUC of saved model.pth (circle, annotated with mean last-saved epoch from curve.csv) '
+             'vs final-epoch probe.csv (square).',
+             fontsize=7.5, color=INK_2)
+    save(fig, 'fig5_verdicts_and_mechanism_split.png')
+
+
+# ---------------------------------------------------------------- fig6: per-machine delta
+def fig6():
+    arm_specs = [
+        ('f6', 'TF only (f6)', ORANGE, +0.24),
+        ('f7', 'T only (f7)', GREEN, 0.00),
+        ('f2', 'Log-Mel control (f2)', INK_2, -0.24),
+    ]
+    deltas = {}
+    for ds in ('dev', 'eval'):
+        for arm, _, _, _ in arm_specs:
+            per_m = {m: [] for m in MACHINES}
+            for s in SEEDS:
+                a_mw = machine_auc(True, arm, s, ds)
+                a_nl = machine_auc(False, arm, s, ds)
+                if not a_mw or not a_nl:
+                    print(f'skip fig6: missing eval_{ds}.csv for {arm}_s{s}')
+                    return
+                for m in MACHINES:
+                    per_m[m].append(a_mw[m] - a_nl[m])
+            deltas[(ds, arm)] = {m: np.array(per_m[m]) for m in MACHINES}
+
+    # Assertions backing the per-machine narrative
+    assert all(deltas[('dev', 'f6')][m].mean() > 3.5 for m in ('valve', 'slider', 'pump'))
+    assert deltas[('dev', 'f6')]['ToyConveyor'].mean() < 0 and deltas[('eval', 'f6')]['ToyConveyor'].mean() < 0
+    assert deltas[('eval', 'f6')]['valve'].mean() > 15.0 and deltas[('eval', 'f7')]['slider'].mean() > 20.0
+
+    fig, axes = plt.subplots(1, 2, figsize=(11.4, 5.7), sharey=True)
+    fig.subplots_adjust(wspace=0.14)
+    y_base = np.arange(len(MACHINES))[::-1].astype(float)
+
+    for ax, ds in zip(axes, ('dev', 'eval')):
+        # Alternating machine row bands for visual grouping
+        for idx, yb in enumerate(y_base):
+            if idx % 2 == 0:
+                ax.axhspan(yb - 0.44, yb + 0.44, color=BAND, alpha=0.55, lw=0, zorder=0)
+        # Subtle divider separating stationary trio (valve, slider, pump) from fan, ToyCar, ToyConveyor
+        ax.axhline(2.5, color=MUTED, lw=0.8, ls='--', alpha=0.7, zorder=1)
+        ax.axvline(0.0, color=INK, lw=0.85, zorder=2)
+
+        for arm, lab, col, dy in arm_specs:
+            lcol = label_colour(col)
+            for yb, m in zip(y_base, MACHINES):
+                vals = deltas[(ds, arm)][m]
+                mu = float(vals.mean())
+                y = yb + dy
+                # Lollipop stem from 0 to mean
+                ax.plot([0.0, mu], [y, y], color=col, lw=1.8, alpha=0.85, zorder=3)
+                # Individual paired seed dots
+                ax.scatter(vals, np.full_like(vals, y), s=18, color=col, alpha=0.45,
+                           edgecolor='none', zorder=4)
+                # Mean marker
+                ax.scatter([mu], [y], s=44, color=col, edgecolor=SURFACE, lw=0.7, zorder=5)
+                # Direct value label placed outside the furthest seed dot so it never overlaps dots
+                txt = fmt_signed(mu, 1)
+                if mu >= 0:
+                    x_anchor = max(mu, float(vals.max()))
+                    ax.annotate(txt, (x_anchor, y), xytext=(4, 0), textcoords='offset points',
+                                ha='left', va='center', fontsize=7.0, color=lcol)
+                else:
+                    x_anchor = min(mu, float(vals.min()))
+                    ax.annotate(txt, (x_anchor, y), xytext=(-4, 0), textcoords='offset points',
+                                ha='right', va='center', fontsize=7.0, color=lcol)
+
+        ax.set_xlim(-10.5, 31.0) if ds == 'dev' else ax.set_xlim(-12.5, 34.5)
+        ax.set_ylim(-0.55, len(MACHINES) - 0.45)
+        ax.set_xlabel(f'{ds} Δ machine AUC (mw − nl, pts)')
+        ax.grid(axis='x')
+        ax.set_title(f'{ds} set (n = 4 paired seeds)', loc='left', fontsize=9.8, color=INK)
+
+    axes[0].set_yticks(y_base)
+    axes[0].set_yticklabels(MACHINES, fontsize=8.8)
+    # Group annotations in right margin of dev panel
+    axes[0].text(30.3, 5.38, 'stationary', ha='right', va='top', fontsize=7.4, color=INK_2, style='italic')
+    axes[0].text(30.3, 2.38, 'other / noisy', ha='right', va='top', fontsize=7.4, color=INK_2, style='italic')
+
+    # Clean horizontal legend on top of right panel
+    leg_h = [
+        plt.Line2D([], [], marker='o', color=ORANGE, lw=1.8, ms=6, label='TF only (f6)'),
+        plt.Line2D([], [], marker='o', color=GREEN, lw=1.8, ms=6, label='T only (f7)'),
+        plt.Line2D([], [], marker='o', color=INK_2, lw=1.8, ms=6, label='Log-Mel control (f2)'),
+    ]
+    axes[1].legend(handles=leg_h, loc='lower right', fontsize=8.0, handlelength=1.6, borderaxespad=0.5)
+
+    f6_v_e = deltas[('eval', 'f6')]['valve'].mean()
+    f7_s_e = deltas[('eval', 'f7')]['slider'].mean()
+    f6_tc_d = deltas[('dev', 'f6')]['ToyConveyor'].mean()
+    f6_tc_e = deltas[('eval', 'f6')]['ToyConveyor'].mean()
+    fig.suptitle(
+        f'Warm-up gains concentrate in stationary machines (eval valve {fmt_signed(f6_v_e, 1)} f6, '
+        f'slider {fmt_signed(f7_s_e, 1)} f7), while ToyConveyor stays noisy/negative ({fmt_signed(f6_tc_d, 1)}/{fmt_signed(f6_tc_e, 1)} f6)',
+        x=0.01, ha='left', fontsize=10.3, y=1.01)
+    fig.text(0.01, -0.04,
+             'Paired per-seed Δ = mw_* − nl_* (small translucent dots) and 4-seed mean (large circle + stem) on '
+             'eval.py R0 machine-level AUC. Dashed line separates stationary machines (valve, slider, pump) from fan, ToyCar, ToyConveyor.',
+             fontsize=7.5, color=INK_2)
+    save(fig, 'fig6_per_machine_delta.png')
 
 
 # ---------------------------------------------------------------- summary
@@ -360,6 +687,6 @@ def summary():
 
 
 if __name__ == '__main__':
-    for f in (fig1, fig2, fig3, fig4):
+    for f in (fig1, fig2, fig3, fig4, fig5, fig6):
         f()
     summary()

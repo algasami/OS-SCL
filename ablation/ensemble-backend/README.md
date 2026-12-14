@@ -274,16 +274,17 @@ results/        per-clip arrays, gitignored
 ## Figures
 
 Regenerate with `/home/f74134118/anaconda3/bin/python ablation/ensemble-backend/make_plots.py`
-(matplotlib lives in `base`). Reads `scores/` only. The headline ensemble is
-blue, the training-statistics variant orange; single models and the paper
-are references, drawn achromatic.
+(matplotlib lives in `base`). Reads `scores/` only. Palette uses at most three
+categorical slots (`#2a78d6` blue, `#eb6834` orange, `#1baf7a` aqua with dark-ink
+direct labels); single models and the paper stay achromatic.
 
-| figure | shows |
-|--------|-----------|
-| `plots/fig1_ensemble_size.png` | score vs ensemble size n over every subset of the 8 checkpoints: the mean rises at every step; E1[relu4] sits above the paper's dev AUC and eval number |
-| `plots/fig2_per_machine.png` | per machine, mean single model → E1[relu4], with the paper on dev: ToyConveyor carries the gain, pump stays 1.3 short, eval valve drops through calibration |
-| `plots/fig3_fusion_delta.png` | fusion − R0 per checkpoint for S1 (held-out statistics) and S1′ (training statistics): 4/8 vs 8/8 positive on eval |
-| `plots/fig4_vs_paper.png` | E1[relu4] with bootstrap 95% intervals against the paper's three dev numbers and its eval number |
+| figure | tier | shows |
+|--------|------|-------|
+| `plots/fig1_ensemble_size.png` | headline | score vs ensemble size n over every subset of the 8 checkpoints: the mean rises at every step; E1[relu4] sits above the paper's dev AUC and eval number |
+| `plots/fig2_per_machine.png` | explanatory | per machine, mean single model → E1[relu4], with the paper on dev: ToyConveyor carries the gain, pump stays 1.3 short, eval valve drops through calibration |
+| `plots/fig3_fusion_delta.png` | headline | fusion − R0 per checkpoint for S1 (held-out statistics) and S1′ (training statistics): 4/8 vs 8/8 positive on eval |
+| `plots/fig4_vs_paper.png` | headline | E1[relu4] with bootstrap 95% intervals against the paper's three dev numbers and its eval number |
+| `plots/fig5_ensemble_rules_and_valve.png` | explanatory | left: ensemble normalisation rules (`E0`, `E1`, `E1′`, `E2`) across `relu4`, `lin4`, `mix8` on dev and eval, showing `E1′` and `E2` beat `E1` on eval in every composition; right: eval `valve` per-ID (`id_01`, `id_03`, `id_05`) vs pooled AUC (`relu4`), demonstrating the held-out z-stat calibration paradox (`E1` gains `+0.70` on `id_05` and holds `100.00` on `id_01`/`id_03` yet drops `−0.95` pooled, whereas `E0` and `E1′` gain both per-ID and pooled) |
 
 ## Results
 

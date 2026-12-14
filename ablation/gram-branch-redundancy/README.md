@@ -119,15 +119,19 @@ redundant, since it costs 199k parameters and a channel to achieve nothing.
 ## Figures
 
 Regenerate with `/home/f74134118/anaconda3/bin/python ablation/gram-branch-redundancy/make_plots.py`
-(matplotlib lives in the `base` conda env, not `os-scl`). All four read from the
-eval CSVs, `results/cka.txt`, and the training logs — nothing is hardcoded.
+(matplotlib lives in the `base` conda env, not `os-scl`). Figures read from committed
+`scores/` files (local eval CSVs, `scores/cka.txt`, plus cross-study anchors in
+`../seed-sweep/scores/summary.csv` and `../no-logmel/scores/` via `scores_path`),
+skipping missing optional inputs gracefully (`fig4` preserves its committed PNG when
+raw training logs are absent).
 
 | figure | shows |
 |--------|-------|
-| `plots/fig1_branch_redundancy.png` | CKA matrices (clip + frame) and frame-level linear R² between the three branches |
-| `plots/fig2_per_machine_scores.png` | AUC and mAUC per machine, all three arms, dev and eval |
-| `plots/fig3_overall_deltas.png` | overall AUC/pAUC/mAUC change vs the f1 baseline |
-| `plots/fig4_training_curves.png` | best-so-far validation loss (log) and the accuracy plateau |
+| `plots/fig1_branch_redundancy.png` | Unbiased frame-level CKA (0.81 vs 0.003–0.004) and linear R² (0.634), alongside the de-emphasized biased clip-level CKA panel (`[clip-CKA bias]`: `N ≪ D` inflates random signals to ~0.98) |
+| `plots/fig2_per_machine_scores.png` | AUC and mAUC per machine, all three arms (`f1`, `f3`, `f4`), dev and eval |
+| `plots/fig3_overall_deltas.png` | Overall AUC/pAUC/mAUC change vs the `f1` baseline (`n=1`) |
+| `plots/fig4_training_curves.png` | Best-so-far validation loss (log) and the accuracy plateau (`f3` vs `f4`) |
+| `plots/fig5_branch_anchor_cross_study.png` | Cross-study dev & eval AUC anchor linking `n=1` `f1`/`f3`/`f4` to on-stream `n=4` `f1`/`f4` (`../seed-sweep`) and the low-end Log-Mel-only anchor `nl_f2` (`../no-logmel`) |
 
 ## What does not replicate cleanly
 

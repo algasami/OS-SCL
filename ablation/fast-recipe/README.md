@@ -338,3 +338,4 @@ arms: +0.12 for `fr_f1` and +0.83 for `fr_f4`. Pump is next at +0.06 and
 | `plots/fig2_auc.png` | per-seed dev/eval AUC (eval.py R0) for relu8, `fr_f1`, `fr_f4`, with the paper's 95.71 |
 | `plots/fig3_probe.png` | probed dev AUC vs epoch per seed; best probed epoch (dot) vs saved checkpoint (square) |
 | `plots/fig4_oracle_by_machine.png` | oracle gain by machine: best probed epoch − saved checkpoint |
+| `plots/fig5_f4_vs_f1_breakdown.png` | per-machine `fr_f4 − fr_f1` Δ AUC (dev & eval, paired seeds, overlaid with `../seed-sweep` `f4 − f1`) and overall AUC/pAUC contrasts (`fr_f1 − relu8`, `fr_f4 − fr_f1`, Welch ±SE) vs D2's −0.15 bar |

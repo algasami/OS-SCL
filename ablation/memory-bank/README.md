@@ -295,6 +295,8 @@ decision. The GPU goes to `../distill` and `../confirm-seeds` first.
 | `plots/fig1_standalone.png` | standalone overall AUC per rule, one dot per checkpoint: patch arms 13–40 points below R0 and K′ |
 | `plots/fig2_fusion_delta.png` | F_arm − S1′ per checkpoint with bootstrap 95% CI and the P2 bar: 0 of 64 checkpoint-level deltas above zero |
 | `plots/fig3_per_machine.png` | F_A1 − S1′ per machine with the P3 pump bar; ToyConveyor −2.97 on dev |
+| `plots/fig4_standalone_per_machine.png` | per-machine standalone AUC for R0, K′, and all 4 patch arms (`P_tfgram` split by `relu_max` vs `linear_avg`) on dev & eval: patch banks trail clip scoring by 4–23 pts on every machine, `P_tfgram` splits +40.5/+41.5 pts on `slider`, and `P_tfgram (relu_max)` inverts to 34.1% on eval `valve` |
+| `plots/fig5_sensitivity_top10_ensemble.png` | sensitivity forest plot comparing `max` vs `top10` single-model fusion (`F_* − S1′` vs `F_*_top10 − S1′`) and `relu4` ensembles (`E_* − E_S1′`) on dev & eval with paired 95% bootstrap CIs: top-10 adds ≤ +0.08 (0/64 positive) and every ensemble remains < 0 |
 
 ## What this cannot answer
 
