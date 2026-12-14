@@ -181,6 +181,9 @@ B02 was the highest on dev by 0.009.
 |---|---|
 | `plots/fig1_count.png` | dev and eval Amean against the number of BEATs networks (and FLOPs), subsets as dots, means as lines, both weightings. Under block weight, one network gets most of the way to X1f. Blue = block weight here, but dev in fig2 |
 | `plots/fig2_machine_delta.png` | per-machine Δ vs X1f for X1f-1 and X1f-2, eval beside dev. For both picks the loss is concentrated on ToyCar |
+| `plots/fig3_count_vs_router_frontier.png` | cross-study headline frontier: `beats-count` block-weight subsets (`k ∈ {0,1,2,3}`, highlighting `X1f-lite` at 0.437 FLOPs and `X1f-2` at 0.719 FLOPs) overlaid on `../beats-router`'s 64-router eval FLOPs-vs-Amean frontier and dev pick `R*` (0.578 FLOPs, 95.40). All three `k=1` subsets strictly dominate `R*` on both FLOPs and eval Amean |
+| `plots/fig4_seed_machine_swings.png` | per-machine eval Δ vs X1f across all 3 `k=1` (`B0`, `B1`, `B2`) and all 3 `k=2` (`B01`, `B02`, `B12`) block subsets. At `k=1` which machine drops is seed-dependent (`B0`: ToyCar −0.39, `B1`: ToyConveyor −0.59, `B2`: pump −0.46), while `k=2` halves the worst drop (`max |Δ|` 0.59 → 0.29) |
+| `plots/fig5_subset_cis.png` | forest plot of paired 95 % eval clip-bootstrap CIs vs X1f (`mean_AUC_pAUC`) for all 6 `*_block` subsets against D1(a) `−0.20`, D1(b) `−0.10`, and the `≈ 0.15` noise floor, plus an achromatic cross-study reference for `R* − X1f` (`[−0.221, −0.031]`) |
 
 ## Reproduce
 

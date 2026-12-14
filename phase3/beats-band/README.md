@@ -204,8 +204,10 @@ exists. `score.py eval` refuses to run while `selection.json` says `stop`.
 
 | file | shows |
 |---|---|
-| `plots/fig1_single_vs_x1f.png` | per candidate: dev Δ for one BEATs net (bars = 3-seed mean, dots = seeds) against dev Δ inside X1f, with the +0.05 stop line |
-| `plots/fig2_machine_m3.png` | M3 per machine: single-net Δ (ToyConveyor +1.56) against X1f[M3] − X1f (all within ±0.1) |
+| `plots/fig1_single_vs_x1f.png` | headline per candidate (`M1–M5`): dev Δ for one BEATs net (3-seed mean + seed dots) against `X1f[Mi]` and `X1f-lite[Mi]`, with the +0.05 stop line |
+| `plots/fig2_machine_m3.png` | headline per machine for `M3`: single-net Δ (3-seed mean + seed dots; ToyConveyor +1.56) against `X1f[M3] − X1f` (all within ±0.1) |
+| `plots/fig3_dilution_and_all_rules_by_machine.png` | diagnostic: (A) absolute dev Amean showing `single[M0] → single[M3]` vs `GS12f` and `X1f[M0]` (ToyConveyor still −12.7 pts below `GS12f`; ToyCar leads by +1.0 pt but M3 adds +0.13); (B) single-net dev Δ across all 5 rules (`M1–M5`) per machine, exposing trade-offs (`M4` −0.41 on ToyConveyor, `M2`/`M5` +0.89/+0.84 on pump with `X1f[M5]` −0.02) |
+| `plots/fig4_beats_vs_mfn_pooled_knn.png` | cross-study vs `ablation/pooled-knn`: (A) pooling-rule dev Δ on BEATs (`M1–M5`) vs MFN (`C1/C2/C4/C5/C6`), showing max pooling hurts MFN yet helps BEATs while `Bmean` wins on BEATs; (B) single-to-ensemble transfer retention comparing MFN `C1 → G8` (37.4% eval / 7.6% dev) against `BEATs M3 → X1f` (5.0%) and `X1f-lite` (0.7%) vs the 30–50% pre-registered expectation |
 
 ## Reproduce
 

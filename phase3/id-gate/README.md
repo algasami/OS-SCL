@@ -140,8 +140,9 @@ Eval is then scored once. **If D0 fails**, the study ends. The embedding-gate id
 
 | file | shows |
 |---|---|
-| `plots/fig1_pi_vs_delta.png` | π_i against Δ_i for the 23 dev IDs: every π sits at 0 while Δ spans −0.71 to +2.26 |
-| `plots/fig2_proxyauc_saturation.png` | proxyAUC per system and machine type, dev and eval IDs: every point at 1.0, above the 0.999 line |
+| `plots/fig1_pi_vs_delta.png` | Headline: π_i against Δ_i for the 23 dev IDs — every π sits at 0 while Δ spans −0.71 to +2.26 |
+| `plots/fig2_proxyauc_saturation.png` | Diagnostic: proxyAUC per system and machine type across all 41 dev and eval IDs — every point at 1.0, above the 0.999 D0(a) saturation line |
+| `plots/fig3_perid_delta_vs_baseline.png` | Explanatory / cross-study: per-ID dev Δ (`X1f − GS12f`) grouped by machine type with pooled type Δ from `../beats-router` (showing within-type spread up to 2.61 pts and opposite signs on `pump` and `ToyConveyor`) and plotted against baseline `GS12f` Amean (showing all 9 Δ = 0 IDs at the ≥ 99.98 % ceiling while all losses and > 1 pt gains occur on hard IDs < 96 %) |
 
 ## Reproduce
 

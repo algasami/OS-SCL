@@ -203,6 +203,160 @@ def fig2():
     save(fig, 'fig2_proxyauc_saturation.png')
 
 
+# ------------------------------------------------------------------ fig 3: per-ID delta vs baseline & within-type spread
+def fig3():
+    rows = read(os.path.join(SRC, 'proxy_ids.csv'))
+    if not rows:
+        print('skip fig3: scores/proxy_ids.csv missing')
+        return
+    dev = [r for r in rows if r['set'] == 'dev' and r.get('delta') and r.get('dev_Amean_GS12f')]
+    if not dev:
+        print('skip fig3: no dev truth rows in scores/proxy_ids.csv')
+        return
+    md_path = os.path.join(HERE, '..', 'beats-router', 'scores', 'machine_delta.csv')
+    md_rows = read(md_path)
+    pooled = {r['machine']: float(r['delta_X1f_minus_GS12f'])
+              for r in (md_rows or []) if r['dataset'] == 'dev'}
+    if not pooled:
+        print('note fig3: ../beats-router/scores/machine_delta.csv missing; omitting pooled overlay')
+
+    deltas = np.array([float(r['delta']) for r in dev])
+    base = np.array([float(r['dev_Amean_GS12f']) for r in dev])
+
+    # Data-backed assertions for headline claims
+    zero_base = [float(r['dev_Amean_GS12f']) for r in dev if abs(float(r['delta'])) == 0.0]
+    neg_base = [float(r['dev_Amean_GS12f']) for r in dev if float(r['delta']) < 0.0]
+    big_base = [float(r['dev_Amean_GS12f']) for r in dev if abs(float(r['delta'])) >= 1.0]
+    assert zero_base and min(zero_base) >= 99.9, f'expected all delta=0 IDs >= 99.9, got {min(zero_base)}'
+    assert neg_base and max(neg_base) < 96.0, f'expected all negative-delta IDs < 96, got {max(neg_base)}'
+    assert big_base and max(big_base) < 96.0, f'expected all |delta|>=1 IDs < 96, got {max(big_base)}'
+
+    fig, (axL, axR) = plt.subplots(1, 2, figsize=(10.8, 4.4), sharey=True,
+                                   gridspec_kw=dict(width_ratios=[1.05, 1.15], wspace=0.10))
+
+    # --- Left panel: per-ID delta grouped by machine type + pooled dev overlay
+    axL.axhline(0, color=MUTED, lw=0.8, zorder=1)
+    by_m = {mm: sorted([r for r in dev if r['machine'] == mm], key=lambda r: float(r['delta'])) for mm in MACH}
+    spreads = {}
+    mixed = []
+    for j, mm in enumerate(MACH):
+        rs = by_m[mm]
+        ys = [float(r['delta']) for r in rs]
+        spreads[mm] = max(ys) - min(ys)
+        if min(ys) < 0 < max(ys):
+            mixed.append(mm)
+        axL.plot([j, j], [min(ys), max(ys)], color=BLUE, alpha=0.28, lw=2.2, solid_capstyle='round', zorder=2)
+        # Spread horizontally only for IDs clustered within 0.04 pts so every ID is visible
+        xs = np.full(len(rs), float(j))
+        i = 0
+        while i < len(rs):
+            k = i + 1
+            while k < len(rs) and abs(ys[k] - ys[i]) < 0.04:
+                k += 1
+            if k - i > 1:
+                xs[i:k] = j + np.linspace(-0.11, 0.11, k - i)
+            i = k
+        axL.scatter(xs, ys, marker=MARK[mm], s=48, facecolor=BLUE, edgecolor=SURFACE, linewidth=1.3, zorder=3)
+        if mm in pooled:
+            pm = pooled[mm]
+            axL.plot([j - 0.28, j + 0.28], [pm, pm], color=INK, lw=2.1, solid_capstyle='round', zorder=4)
+
+        # Direct labels for notable within-type extremes
+        left_labels = {
+            ('pump', 'id_02'): (-8, 0, 'right', 'center'),
+            ('pump', 'id_00'): (8, -1, 'left', 'center'),
+            ('ToyCar', 'id_01'): (8, 0, 'left', 'center'),
+            ('ToyCar', 'id_04'): (0, -10, 'center', 'top'),
+            ('ToyConveyor', 'id_02'): (0, 8, 'center', 'bottom'),
+            ('ToyConveyor', 'id_03'): (-8, 0, 'right', 'center'),
+        }
+        for xi, r in zip(xs, rs):
+            key = (mm, r['id'])
+            if key in left_labels:
+                ox, oy, ha, va = left_labels[key]
+                dv = float(r['delta'])
+                dtxt = '0.00' if abs(dv) == 0 else sg(dv)
+                axL.annotate(f'{r["id"]} ({dtxt})', (xi, dv), xytext=(ox, oy), textcoords='offset points',
+                             ha=ha, va=va, fontsize=7.4, color=INK)
+
+    axL.set_xticks(range(len(MACH)))
+    axL.set_xticklabels(MACH, rotation=25, ha='right', fontsize=8.5)
+    axL.set_xlim(-0.55, len(MACH) - 0.45)
+    axL.grid(axis='y', zorder=0)
+    axL.set_ylabel('Δ_i  =  dev Amean_i(X1f) − Amean_i(GS12f)   (points)')
+    l_title = 'Per-ID dev Δ by machine type (with pooled type Δ)' if pooled else 'Per-ID dev Δ by machine type'
+    axL.set_title(l_title, loc='left', fontsize=9, color=INK_2, pad=8)
+
+    l_handles = [plt.Line2D([], [], marker='o', ls='', color=BLUE, markersize=5.5,
+                            label='dev ID (per-ID Amean; shape = type)')]
+    if pooled:
+        l_handles.append(plt.Line2D([], [], color=INK, lw=2.1, label='pooled type dev Δ (beats-router)'))
+    axL.legend(handles=l_handles, loc='upper right', fontsize=7.6, handletextpad=0.5, borderaxespad=0.3)
+
+    # --- Right panel: per-ID delta vs baseline GS12f Amean
+    axR.axhline(0, color=MUTED, lw=0.8, zorder=1)
+    axR.axvline(96.0, color=MUTED, lw=0.8, ls=(0, (3, 2)), zorder=1)
+    axR.axvspan(74.2, 96.0, color=GRID, alpha=0.32, lw=0, zorder=0)
+    # Theoretical upper ceiling: X1f <= 100  =>  delta <= 100 - GS12f
+    xc = np.linspace(97.48, 100.0, 50)
+    axR.plot(xc, 100.0 - xc, color=MUTED, lw=0.8, ls=(0, (2, 2)), zorder=1)
+    axR.text(98.5, 1.84, 'X1f = 100 %\nceiling', color=MUTED, fontsize=7.2, ha='left', va='bottom', linespacing=1.15)
+    axR.text(95.55, 1.88, 'hard IDs\n(< 96 %)', color=MUTED, fontsize=7.3, ha='right', va='center', linespacing=1.15)
+
+    for mm in MACH:
+        sub = [r for r in dev if r['machine'] == mm]
+        axR.scatter([float(r['dev_Amean_GS12f']) for r in sub], [float(r['delta']) for r in sub],
+                    marker=MARK[mm], s=48, facecolor=BLUE, edgecolor=SURFACE, linewidth=1.3, zorder=3)
+
+    # Direct labels for non-ceiling notable IDs (avoiding collisions)
+    right_labels = {
+        ('pump', 'id_02'): ((-8, 0), 'right', 'center', False),
+        ('ToyCar', 'id_01'): ((-8, 0), 'right', 'center', False),
+        ('ToyCar', 'id_02'): ((-14, 10), 'right', 'bottom', True),
+        ('valve', 'id_06'): ((-22, 6), 'right', 'center', True),
+        ('slider', 'id_02'): ((-8, 2), 'right', 'center', False),
+        ('pump', 'id_06'): ((-14, -10), 'right', 'top', True),
+        ('ToyConveyor', 'id_02'): ((-4, 8), 'left', 'bottom', False),
+        ('fan', 'id_04'): ((8, 4), 'left', 'bottom', False),
+        ('pump', 'id_00'): ((8, -1), 'left', 'center', False),
+        ('ToyConveyor', 'id_01'): ((-8, -1), 'right', 'center', False),
+        ('ToyConveyor', 'id_03'): ((8, -1), 'left', 'center', False),
+    }
+    by_key = {(r['machine'], r['id']): r for r in dev}
+    for key, ((ox, oy), ha, va, use_arrow) in right_labels.items():
+        r = by_key[key]
+        bx, dy = float(r['dev_Amean_GS12f']), float(r['delta'])
+        kw = dict(arrowprops=dict(arrowstyle='-', color=MUTED, lw=0.6, shrinkA=1, shrinkB=4)) if use_arrow else {}
+        axR.annotate(tag(r), (bx, dy), xytext=(ox, oy), textcoords='offset points',
+                     ha=ha, va=va, fontsize=7.3, color=INK_2, **kw)
+
+    # Callout for the 9 IDs stacked at delta = 0 near GS12f = 100%
+    axR.annotate(f'{len(zero_base)} IDs at Δ = 0\n(GS12f ≥ {min(zero_base):.2f} %)',
+                 (100.0, 0.0), xytext=(102.0, -0.66), textcoords='data',
+                 ha='right', va='center', fontsize=7.4, color=INK, linespacing=1.15,
+                 arrowprops=dict(arrowstyle='-', color=MUTED, lw=0.7, shrinkA=2, shrinkB=5))
+
+    axR.set_xlim(74.2, 102.4)
+    axR.set_ylim(-0.92, 2.52)
+    axR.set_xlabel('baseline dev Amean_i(GS12f)   (%)')
+    axR.grid(axis='y', zorder=0)
+    axR.set_title('Per-ID dev Δ vs. baseline GS12f Amean', loc='left', fontsize=9, color=INK_2, pad=8)
+
+    # Machine-type marker legend in upper-left empty whitespace of right panel
+    m_handles = [plt.Line2D([], [], marker=MARK[mm], ls='', color=BLUE, markersize=5.8, label=mm) for mm in MACH]
+    axR.legend(handles=m_handles, loc='upper left', ncol=2, fontsize=7.6,
+               handletextpad=0.3, columnspacing=0.9, borderaxespad=0.4)
+
+    max_m = max(spreads, key=spreads.get)
+    title = (f'Within-type dev Δ spans up to {spreads[max_m]:.2f} pts ({max_m}; opposite signs on '
+             f'{" and ".join(mixed)}), explaining beats-router\'s ID shift\n'
+             f'All {len(zero_base)} IDs at Δ = 0 sit at the GS12f ceiling (≥ {min(zero_base):.2f} %); '
+             f'every loss ({len(neg_base)}) and > 1 pt gain ({len(big_base)}) occurs on hard IDs (< 96 %)')
+    fig.suptitle(title, x=0.06, ha='left', y=1.03, fontsize=9.5, color=INK)
+    save(fig, 'fig3_perid_delta_vs_baseline.png')
+
+
 if __name__ == '__main__':
     fig1()
     fig2()
+    fig3()

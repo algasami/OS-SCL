@@ -227,9 +227,11 @@ Per-machine BEATs effect Δ_m = X1f − GS12f, and the share of 2000 resamples w
 
 | file | shows |
 |---|---|
-| `plots/fig1_machine_delta.png` | per-machine BEATs effect Δ_m: dev with 95 % CI, eval as points; R\* types shaded. The sign flips between sets on pump, slider and ToyConveyor |
+| `plots/fig1_machine_delta.png` | per-machine BEATs effect Δ_m with paired 95 % clip-bootstrap CIs on both dev and eval; R\* types shaded. Signs flip on pump, slider, and ToyConveyor, with ToyConveyor's dev and eval CIs strictly opposite-signed |
 | `plots/fig2_frontier.png` | all 64 routers, type-weighted FLOPs vs Amean, dev and eval. R\* is the dev optimum and sits mid-pack on eval |
 | `plots/fig3_stability.png` | D3: share of resamples with Δ_m > 0 per machine, dev bars and eval points. Fan and slider are undecided on dev |
+| `plots/fig4_crossbase_consistency.png` | dev vs eval per-machine Δ_m across all three Phase-2 bases (`X1f − GS12f`, `XG8 − G8f`, `X1 − GS8`) plus eval Amean penalty of applying R\* (`−0.11`, `−0.07`, `−0.13`), showing the 3/6 sign-flip is structural across bases |
+| `plots/fig5_cost_breakdown.png` | BEATs' share of X1f and R\*'s type-weighted vs clip-weighted savings across params (92.3 %), FLOPs (84.4 %, vs P1 prediction 95 % [88, 99]), batch-32 latency (72.1 %), and batch-1 latency (53.8 %) |
 
 ## Reproduce
 

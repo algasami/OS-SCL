@@ -136,6 +136,9 @@ On eval ToyConveyor, `bt_clean` `C1b` reaches `79.6–80.0` (vs `bt_arc` `74.2`,
 
 | figure | shows |
 |---|---|
-| `plots/fig1_single_rules.png` | 3-seed single BEATs Amean (`bt_arc` vs `bt_clean`) across all 5 rules on dev and eval |
-| `plots/fig2_ensembles.png` | `GS12f`, `X1f`, and `X1f_clean` variants on dev and eval |
+| `plots/fig1_single_rules.png` | 3-seed single BEATs pooled Amean bars and individual seed dots (`bt_arc` from `ablation/beats` vs `bt_clean`) across all 5 rules on dev and eval |
+| `plots/fig2_ensembles.png` | `GS12f`, incumbent `X1f`, and `X1f_clean` variants (including dev-picked `X1f_clean*` and 1-BEATs `X1f_clean_lite`) on dev and eval |
+| `plots/fig3_training_curves.png` | Validation ArcFace CE loss (log scale) and 41-class ID accuracy (with 95–100% zoom) across optimizer steps for `bt_arc` (10k) vs `bt_clean` (2k), showing `bt_arc` over-training collapse (`0.00014` loss / `100%` acc) vs `bt_clean` convergence |
+| `plots/fig4_machine_breakdown.png` | Per-machine eval Δ Amean for single BEATs (`bt_clean − bt_arc`: `R0`, `zK'`, `C1b`) and ensembles (`system − X1f`: `zK'`, `S1'`, `C1b`), showing why ToyCar/slider drops drive `X1f_clean`'s loss while `C1b` recovers ToyCar and ToyConveyor |
+| `plots/fig5_metric_cis_and_lite_compare.png` | Paired 95% eval bootstrap CIs decomposing `X1f_clean − X1f` across `AUC`, `pAUC` (~3.7× the `AUC` drop), `mAUC`, and `Amean`, alongside cross-study Phase-3 BEATs alternatives (`X1f_clean_lite`, `beats-count` `X1f-lite`, and `beats-router` `R*`) |
 
