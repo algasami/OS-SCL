@@ -132,10 +132,10 @@ Regenerate with `/home/f74134118/anaconda3/bin/python ablation/tfgram-gradient/m
 
 | figure | shows |
 |--------|-------|
-| `plots/fig1_rotation_vs_control.png` | rotation from init per encoder module, against the zero-gradient dead-weight control |
-| `plots/fig2_adam_normalizes.png` | raw \|g\| vs the effective AdamW step -- why a small gradient is not a starved branch |
-| `plots/fig3_parity_with_tgram.png` | TFgram / Tgram ratio for all three gradient metrics, both regimes |
-| `plots/fig4_snr_null.png` | the SNR null, with arcface as the metric's positive control |
+| `plots/fig1_rotation_vs_control.png` | rotation from init (`1 − cosine`) per encoder module, against the zero-gradient dead-weight control |
+| `plots/fig2_adam_normalizes.png` | converged-checkpoint probe: raw `\|g\|` vs observed AdamW `\|dW\|/\|W\|`, noting the `1/RMS(W)` confound and fresh-AdamW EMA regime |
+| `plots/fig3_parity_with_tgram.png` | TFgram / Tgram ratios for `\|g\|/\|W\|`, noise-floor SNR, and `1/RMS(W)`-confounded `\|dW\|/\|W\|` at init and converged checkpoint |
+| `plots/fig4_snr_null.png` | SNR null result across branches against the 400-step noise floor, with `arcface` at init as positive control |
 
 Blue and orange are bound to TFgram and Tgram in every figure. fig3/fig4 vary
 the training regime instead, which is ordinal, so they use one hue in two steps

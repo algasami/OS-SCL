@@ -399,3 +399,4 @@ All read `scores/` only (`make_plots.py`).
 | `plots/fig3_toy_ids.png` | ToyCar and ToyConveyor per-ID AUC, both arms, S1′ and C1 |
 | `plots/fig4_toycar_roll.png` | ToyCar penalty and AUC vs circular roll: `tp` S1′, `tp` zGmean, `ao_nogain` S1′ |
 | `plots/fig5_probe.png` | dev-test R0 probe over training, both arms (overall and ToyCar); `tp` trails from epoch 130 on |
+| `plots/fig6_component_decomposition.png` | paired `tp − ao_nogain` Δ Amean by score component (`zR0′`, `zK′`, `Gmean`) vs composites (`R0`, `S1′`, `C1`) plus within-arm `C1 − S1′` P9 test: time-tying hurts `zR0′` (`−0.56 / −0.30`) while lifting `zK′` (`+0.26` dev 4/4, `+0.27` eval), and `zGmean` still adds `+0.14 / +0.26` on `tp` |

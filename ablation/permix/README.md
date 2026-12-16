@@ -375,6 +375,7 @@ The paper's +1.6 dev AUC is shrunk hard, for three reasons:
 | `plots/fig1_machines.png` | paired Δ AUC per machine and overall, dev and eval, under S1′ and R0 (seeds and mean) |
 | `plots/fig2_overall.png` | overall dev/eval AUC and pAUC for both arms under S1′, R0 and K, against the PerMix paper's numbers |
 | `plots/fig3_probe.png` | dev-test probe over training (R0): overall, ToyCar, ToyConveyor; mean over seeds — PerMix learns later and its ToyConveyor decays after ~epoch 200 |
+| `plots/fig4_proxy_vs_detection.png` | paired training dynamics (`curve.csv` EMA valid CE vs `probe.csv` dev overall & ToyConveyor AUC, `pm` vs `../aug-ops` `ao_nogain`): PerMix cuts valid CE `3.3×` (`99.3%` acc) so min-CE selection keeps advancing while ToyConveyor decays `−5.1` pts after ep 200 |
 
 
 ## Results

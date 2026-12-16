@@ -345,12 +345,15 @@ paired comparison is for.
 ## Figures
 
 Regenerate with `/home/f74134118/anaconda3/bin/python ablation/tfgram-linear/make_plots.py`
-(matplotlib lives in `base`). Reads `scores/` only and picks up every seed
-present, so the same script redraws them once stage 2 lands. `relu_max` is the
-paper's branch and the baseline, so it is drawn achromatic.
+(matplotlib lives in `base`). Reads committed `scores/` only (plus
+`../tfgram-redesign/scores/tgram_probe.json` and `../seed-sweep/scores/`,
+gracefully skippable if absent) and picks up every seed present. `relu_max` is
+the paper's branch and baseline (drawn achromatic in trajectory/curve plots);
+dev and eval deltas use blue and orange consistently across `fig2` and `fig4`.
 
 | figure | shows |
 |--------|-------|
-| `plots/fig1_branch_trajectory.png` | frame CKA with Log-Mel and frame R² from Tgram's front end, at init, each student snapshot and the EMA: `linear_avg` stays near 0 on both, far below the G1 line and the two-random-fronts control |
-| `plots/fig2_paired_auc.png` | per-machine AUC difference `linear_avg − relu_max`, dev and eval, against the ±1-point noise band |
-| `plots/fig3_valid_curves.png` | EMA validation loss and accuracy (best-so-far rows): the two arms train alike |
+| `plots/fig1_branch_trajectory.png` | frame CKA with Log-Mel (`≤ 0.012`) and frame R² from Tgram's front end (`≤ 0.042`), at init, each student snapshot and the EMA across all 4 seeds: `linear_avg` stays near 0 on both, far below the G1 line and the two-random-fronts control |
+| `plots/fig2_paired_auc.png` | per-machine paired AUC difference `linear_avg − relu_max` (dev `+0.18`, `p = 0.057`; eval `+0.28`, `p = 0.19`) against the ±1-point noise band, showing ToyConveyor drives the spread |
+| `plots/fig3_valid_curves.png` | EMA validation loss and accuracy (best-so-far rows): all 8 runs train alike and converge to 97.7–98.5% validation accuracy |
+| `plots/fig4_excl_tc_vs_seedsweep.png` | **headline cross-study synthesis:** paired 4-seed Δ AUC vs baseline with 95% t-CIs on dev and eval for all 6 machines (filled) vs excluding ToyConveyor (hollow), placing `linear_avg − relu_max` alongside `../seed-sweep`'s `f4 − f1`, `ft_strict − f1`, and `ft_bnadapt − f1` (seeds 2024–2027) — every TFgram intervention collapses within ±0.09 AUC of zero without ToyConveyor |

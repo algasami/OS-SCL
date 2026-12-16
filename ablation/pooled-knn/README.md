@@ -383,6 +383,8 @@ means; headline = mean over k = 3, 4, 5.
 | `plots/fig2_confirm.png` | C1 − S1′ on confirm dev and eval with paired 95% bootstrap and per-seed dots (AUC, pAUC, Amean), plus the G8 ensemble Δ, whose CIs include 0 |
 | `plots/fig3_per_machine.png` | C1 − S1′ AUC per machine, dev and eval: ToyCar and ToyConveyor gain, eval valve −0.35 |
 | `plots/fig4_toycar_roll.png` | ToyCar normal-clip penalty and AUC vs circular roll for S1′, zGmean, zGmax and C1. Time-mean is flat; S1′ rises 27–44 sd |
+| `plots/fig5_perid_complementarity.png` | ToyCar per-ID 8-seed mean AUC for `S1′`, `zGmean`, and `C1` (`toycar_perid.csv`) plus largest per-ID `C1 − S1′` movers with seed consistency (`confirm_perid.csv`: `eval ToyCar id_05 +2.49`, `dev id_01 +1.64`, `eval ToyConveyor id_05/06 +1.23/+1.43` all 8/8; `eval valve id_05 −0.51`, 0/8) |
+| `plots/fig6_single_rule_progression.png` | 8-seed `ao_nogain` single-model progression `R0 → S1′ → S1′ᵀ (../tta) → C1` on dev and eval Amean against the OS-SCL paper reference |
 
 ## What this cannot answer
 

@@ -305,3 +305,4 @@ guards against.**
 | `plots/fig1_soup_vs_forks.png` | R0 dev and eval AUC per trunk: forks, mean fork, soup4/soup5, the trunk's own second half and the E1′ fork ensemble, beside the 8 independent seeds. The soup matches the fork ensemble, both sit barely above the mean fork, and both trunks sit high on eval |
 | `plots/fig2_machines.png` | soup4 − mean fork per machine, dev and eval. Gains are ≤ 0.5 everywhere; ToyConveyor leads on dev but not on eval (P4 fails) |
 | `plots/fig3_probe_curves.png` | Probe dev AUC and dev ToyConveyor per epoch for each trunk and its forks. Forks track the trunk after epoch 150 and spread only on ToyConveyor |
+| `plots/fig4_s1p_connectivity_and_diversity.png` | `S1′`/`E2′` basin connectivity (`soup4` matches `E2′(4 forks)` within `0.01` dev / `0.02` eval) paired with the P2 diversity gap vs 4 independent seeds (`../nogain-ensemble` `hom4_nogain` + `../aug-ops` `s1p.csv`: forks retain only `16–18%` of independent-seed dev diversity) |

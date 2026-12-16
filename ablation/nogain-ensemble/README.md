@@ -317,6 +317,7 @@ paired4 (G − A)  mean +0.09 [−0.12, +0.31]   nogain ahead in 73% of subsets;
 | `plots/fig1_ladder.png` | every system's mean(AUC, pAUC) against A8 on dev and eval, with paired-bootstrap 95% intervals. G8 leads on dev (+0.20) and ties on eval (+0.09, interval includes 0) |
 | `plots/fig2_paired.png` | 4-member ensembles over all 70 seed subsets: `nogain` vs `aug`, and the seed-paired Δ per metric. 97% of subsets favour `nogain` on dev, 73% on eval |
 | `plots/fig3_machines.png` | per-machine AUC minus A8 for G8, GA16, F20g and F20. ToyConveyor is G8's only gain on both sets; mixing (F20g, F20) repairs eval ToyCar |
+| `plots/fig4_toycar_ids_and_scaling.png` | ToyCar dev `id_01` vs eval `id_05` failure mode across systems (`perid_{dev,eval}.csv`: G8 gives back `−0.90` dev with zero eval mirror gain, while F20g/F20 lift eval `id_05` to `92.3`) and `nogain − aug` scaling across `n = 1, 4, 8` (linking `../aug-ops/scores/s1p.csv`) |
 
 ## What next
 

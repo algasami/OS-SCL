@@ -282,6 +282,8 @@ Reference values (`ao_nogain`, 2040–2043):
 | `plots/fig1_machines.png` | paired Δ AUC per machine, dev and eval, seeds and mean |
 | `plots/fig2_pump.png` | pump per ID for both arms, dev and eval, with the paper's dev pump AUC |
 | `plots/fig3_probe.png` | dev-test probe over training (pump AUC, overall AUC), mean over seeds: faster early, lower plateau |
+| `plots/fig4_r0_vs_s1p_d1.png` | paired `sb_spec − ao_nogain` Δ under `R0` vs `S1′` per machine + overall AUC & Amean (`s1p.csv`), with D1 gate bars: `S1′` recovers dev pump (`−0.65 → +0.36`), dev AUC (`−0.22 → +0.20`), and eval ToyCar (`−1.67 → +0.15`), while valve/slider drop under both rules |
+| `plots/fig5_head_share.png` | P7 diagnostic (`head_share.csv`): SpecNet head first-layer variance share (`0.219`, inside `[0.15, 0.50]` and well above the `0.05` ignored floor) paired with pre-head L2 norms (`‖e_spec‖ 4.93` vs `‖e_mfn‖ 8.02`) |
 
 ## Results
 
