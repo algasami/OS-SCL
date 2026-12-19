@@ -1,0 +1,136 @@
+{
+  "best_2net_alpha": 0.35,
+  "best_2net_dev": {
+    "AUC": 98.00881565564278,
+    "AUC_perID": 98.00263310576834,
+    "Amean": 96.34271106567519,
+    "Amean_perID": 96.3335365031719,
+    "mAUC": 96.47726075552073,
+    "pAUC": 94.6766064757076,
+    "pAUC_perID": 94.66443990057543
+  },
+  "best_frz_comb": "FS_COMB__B1_frozen__a15",
+  "best_frz_comb_dev": {
+    "AUC": 98.0683197926789,
+    "AUC_perID": 98.08497618337623,
+    "Amean": 96.2877639694101,
+    "Amean_perID": 96.30797160120545,
+    "mAUC": 96.28701777265348,
+    "pAUC": 94.50720814614128,
+    "pAUC_perID": 94.53096701903468
+  },
+  "best_frz_ldn": "FS_LDN__B1_frozen__a35",
+  "best_frz_ldn_dev": {
+    "AUC": 97.7517598482542,
+    "AUC_perID": 97.7842718874171,
+    "Amean": 95.62682819224419,
+    "Amean_perID": 95.72716482367899,
+    "mAUC": 95.56967943791835,
+    "pAUC": 93.50189653623418,
+    "pAUC_perID": 93.67005775994085
+  },
+  "best_full": "FS_COMB__B3_arc__a35",
+  "best_full_dev": {
+    "AUC": 98.33008962097357,
+    "AUC_perID": 98.30182043843122,
+    "Amean": 96.82041248515152,
+    "Amean_perID": 96.73082128217273,
+    "mAUC": 96.94166674381768,
+    "pAUC": 95.31073534932945,
+    "pAUC_perID": 95.15982212591423
+  },
+  "best_full_dev_d_vs_COMB": 0.4892926302301248,
+  "best_full_dev_d_vs_E1": 1.3490630759164333,
+  "best_full_spec": {
+    "alpha": 0.35,
+    "beats": "B3_arc",
+    "fs": "FS_COMB",
+    "gflops": 461.19,
+    "track": "W15_full"
+  },
+  "best_lite": "FS_COMB__B1_arc__a35",
+  "best_lite_dev": {
+    "AUC": 98.3342469809719,
+    "AUC_perID": 98.31103330559921,
+    "Amean": 96.82345773671152,
+    "Amean_perID": 96.74651256770117,
+    "mAUC": 96.92770144794845,
+    "pAUC": 95.31266849245117,
+    "pAUC_perID": 95.18199182980311
+  },
+  "best_lite_dev_d_vs_COMB": 0.49233788179012095,
+  "best_lite_spec": {
+    "alpha": 0.35,
+    "beats": "B1_arc",
+    "fs": "FS_COMB",
+    "gflops": 263.19,
+    "track": "W15_lite"
+  },
+  "best_vs_full": "FS_LDN__B3_arc__a65",
+  "best_vs_full_dev": {
+    "AUC": 98.10941330352313,
+    "AUC_perID": 98.08172364107098,
+    "Amean": 96.46762530305699,
+    "Amean_perID": 96.38705744558133,
+    "mAUC": 96.54965190231349,
+    "pAUC": 94.82583730259087,
+    "pAUC_perID": 94.69239125009169
+  },
+  "best_vs_lite": "FS_LDN__B1_arc__a65",
+  "best_vs_lite_dev": {
+    "AUC": 98.10406706883047,
+    "AUC_perID": 98.08002235069904,
+    "Amean": 96.45801021031151,
+    "Amean_perID": 96.3929682338611,
+    "mAUC": 96.50140119105684,
+    "pAUC": 94.81195335179257,
+    "pAUC_perID": 94.70591411702317
+  },
+  "eligible_full": [
+    "FS_COMB__B3_arc__a15",
+    "FS_COMB__B3_arc__a25",
+    "FS_COMB__B3_arc__a35",
+    "FS_COMB__B3_arc__a50",
+    "FS_COMB__B3_arc__a65",
+    "FS_LDN__B3_arc__a50",
+    "FS_LDN__B3_arc__a65",
+    "FS_LDN__B3_arc__a75"
+  ],
+  "eligible_lite": [
+    "FS_COMB__B1_arc__a15",
+    "FS_COMB__B1_arc__a25",
+    "FS_COMB__B1_arc__a35",
+    "FS_COMB__B1_arc__a50",
+    "FS_COMB__B1_arc__a65",
+    "FS_LDN__B1_arc__a50",
+    "FS_LDN__B1_arc__a65"
+  ],
+  "incumbent_checks": {
+    "max_abs_diff": 0.00016341082252324668,
+    "per_system": {
+      "B1_arc_s2040": 4.479099868603953e-05,
+      "B1_frozen": 0.00016341082252324668,
+      "B6_arc_1net_mean": 3.2273553713935144e-05,
+      "COMB_single_mean": 2.483861169366719e-05,
+      "E1_arc_adabeam": 4.94092350891151e-05,
+      "FS_COMB": 4.936121860055209e-05,
+      "FS_LDN": 2.436861406351909e-05,
+      "GS12f": 1.972104584524459e-06,
+      "X1f": 4.911486317382696e-05,
+      "X1f_v2": 0.0
+    }
+  },
+  "note": "Computed on dev only. Commit selection.json and dev_*.csv cleanly before `score.py eval`.",
+  "sha256": {
+    "dev_2net.csv": "301baf48a8d8a4f38dd96acfdfd980422724567af252d4beacd5870daafa6433",
+    "dev_correlations.csv": "f9393a21fc046e95e8f75b8153efdd6ff39284454195cd7c4f0a31076ef35010",
+    "dev_fusion.csv": "9ba0069cc6f7758a1bb5ef0b2d7fbbdeec7bca8216c254289fefdb89db913868",
+    "dev_machines.csv": "d7e2c435c37ed904f975373e13eafd3b6a712735fd148c07078980b49a870ef7"
+  },
+  "stage": "dev",
+  "stop": false,
+  "unlock": {
+    "full": true,
+    "lite": true
+  }
+}
