@@ -34,6 +34,10 @@ the feature front end. Params count the modules that run. All of it comes from
 | **Single BEATs, `B6_adabeam_k5`** (`bt_arc Lmulti`, sub-band DMM + Ratio-LDN, post hoc) | **yes** | 1, mean of 3 seeds | 96.71 / 92.63 | **94.67** | 97.81 / 93.91 | **95.86** | **94.71 / 96.01** | 99.00 (0.281 of X1f) | 90.91 M | `phase3/beats-adabeam/scores/backends.csv` |
 | **`E1_arc_adabeam`** = GS12f + 1.5 · Σ `B6_adabeam_k5` [3 BEATs] (post hoc) | **yes** | 15 | 97.67 / 93.27 | **95.47** | 97.55 / 93.88 | **95.72** | 95.63 / 95.50 | 351.72 | 295.58 M **C** | `phase3/beats-adabeam/scores/ensembles.csv` |
 | *`X1f_v2`* = `COMB_ens` + 2.375 · ΣzK′ [3 BEATs] (descriptive, post hoc) | **yes** | 15 | 98.14 / 94.45 | *96.30* | 97.99 / 94.32 | *96.16* | *96.39 / 96.12* | 461.19 **C** | 295.58 M **C** | `phase3/backend-v2/scores/decisions.json` (D3) |
+| **`W15_full`** (`FS_COMB` + 3 `B6_adabeam_k5`, `α=0.35`, D1, post hoc) | **yes** | 15 | 98.33 / 95.31 | **96.82** | 98.34 / 95.22 | **96.78** | **96.73 / 96.77** | 461.19 **C** (1.311 of X1f) | 295.58 M **C** | `phase3/wave15-fusion/scores/decisions.json` |
+| **`W15_lite`** (`FS_COMB` + 1 `B6_adabeam_k5` `s2040`, `α=0.35`, D2, post hoc) | **yes** | 13 | 98.33 / 95.31 | **96.82** | 98.35 / 95.24 | **96.80** *(3-seed 96.72)* | **96.75 / 96.78** | 263.19 **C** (0.748 of X1f) | 113.77 M **C** | `phase3/wave15-fusion/scores/decisions.json` |
+| *`VS_lite`* (`FS_LDN` + 1 `B6_adabeam_k5` `s2040`, `α=0.65`, valve-safe diag., post hoc) | **yes** | 13 | 98.10 / 94.81 | *96.46* | 98.33 / 95.42 | ***96.87*** *(valve 96.77)* | *96.39 / **96.74*** | **153.73 C** (0.437 of X1f) | 113.77 M **C** | `phase3/wave15-fusion/scores/decisions.json` |
+| *`W15_2net`* (1 `COMB_single` + 1 `B6_adabeam_k5`, `α=0.35`, 24-pair mean, post hoc) | **yes** | **2** | 98.01 / 94.68 | *96.34* | 98.09 / 94.73 | ***96.41*** *(±0.19)* | *96.33 / **96.44*** | **112.51 C** (0.320 of X1f) | 92.29 M **C** | `phase3/wave15-fusion/scores/{dev,eval}_2net.csv` |
 
 **Reading the table.**
 - One from-scratch network under the C1ᵀ score beats the paper's eval Amean by +1.15 **C** at the
@@ -69,6 +73,8 @@ These are copied from `synthesis/final/PUBLISHED.md`, which was checked against 
 | **ours: X1f, per-ID** (Phase 2) | yes | **95.35** | **95.35** | 1 build of 15 nets |
 | **ours: single BEATs `B6_adabeam_k5`, per-ID** (`beats-adabeam`, post hoc) | yes | **94.71** | **96.01** | 3 seeds (1 net) |
 | **ours: `X1f_v2`, per-ID** (`backend-v2` D3 descriptive, post hoc) | yes | *96.39* | *96.12* | 1 build of 15 nets |
+| **ours: `W15_2net`, per-ID** (`wave15-fusion` 2-net diag., 0.32× `X1f`, post hoc) | yes | *96.33* | ***96.44*** | 24 seed pairs (2 nets) |
+| **ours: `W15_full` / `W15_lite`, per-ID** (`wave15-fusion` D1/D2, post hoc) | yes | **96.73 / 96.75** | **96.77 / 96.78** | 1 build (15 / 13 nets) |
 
 **Where we stand.**
 - **From scratch.** Our single net and our ensemble were already above every published from-scratch
@@ -85,8 +91,18 @@ These are copied from `synthesis/final/PUBLISHED.md`, which was checked against 
   **+3.60 [+3.17, +4.02] eval** to **95.86 pooled / 96.01 per-ID** (ToyConveyor **+11.95** to `86.19`;
   3/3 seeds > 95.8 pooled & > 95.9 per-ID) — beating PerMix-BEATs (`95.58`) and landing within `0.19` pts
   (1 SD) of AdaBEAM (`96.2 ± 0.2`) using one BEATs net (28% of `X1f` FLOPs). Adding `zK'` back (`B9`)
-  *hurt* by −0.99 dev, explaining why `beats-band` missed ~90% of the gain. Fusing `COMB_ens` with
-  `B6_adabeam_k5` (combining both Wave-1 winners) has not yet been pre-registered.
+  *hurt* by −0.99 dev, explaining why `beats-band` missed ~90% of the gain.
+- **Wave 1.5 fusion — surpassing AdaBEAM (`phase3/wave15-fusion`, post hoc).** Combining both Wave-1
+  winners (`COMB_ens` + `B6_adabeam_k5`) under a dev-selected weight (`α = 0.35`) passes both `D1`
+  (`W15_full`: **96.82 dev / 96.78 eval pooled, 96.77 per-ID**, `+1.27 [+1.00, +1.56]` vs `X1f`,
+  `+0.83 [+0.65, +1.05]` vs `COMB_ens`, `+0.92 [+0.66, +1.20]` vs single BEATs `B6`) and `D2`
+  (`W15_lite`, 1 BEATs net at `0.75× X1f`: **96.80 pooled / 96.78 per-ID**, 3-seed mean `96.72`),
+  surpassing published AdaBEAM (`96.2 ± 0.2`) by `+0.57` per-ID (and lifting eval `ToyConveyor` to
+  `89.47–89.82` and `slider` to `100.00`). Moreover, the valve-safe diagnostic (`FS_LDN + B6_adabeam_k5`
+  at `α = 0.65`, lower normal-clip correlation `ρ = 0.60` vs `0.70`) reaches **96.87 pooled / 96.76
+  per-ID** (`96.87 / 96.74` with 1 BEATs net at **`153.73` GFLOPs = `0.44× X1f`**) with **zero `valve`
+  regression** (`97.06` / `96.77` vs `GS12f 96.65`, 6/6 machines above `X1f`), while ultra-lite 2-net
+  `W15_2net` (`112.51` GFLOPs = `0.32× X1f`) hits **96.41 pooled / 96.44 per-ID**.
 
 ## The MoE question (phase 3)
 
@@ -119,6 +135,7 @@ where it helps.
 | GS12f, X1f (fixed recipes, scored once on fresh seeds) | `synthesis/grand-ensemble`, `synthesis/ensemble-g8` | the Phase-2 reported systems above |
 | `COMB_single` (`log-CE` + `Ratio-LDN k=5`) & `COMB_ens` (`+ C1ᵀ + RAW_mel_maha w=2`) | `phase3/backend-v2` (post hoc) | single eval **+0.88 [+0.69, +1.08]** (8/8 seeds → 95.25); ensemble eval **+0.93 [+0.70, +1.16]** (→ 95.95, ToyConveyor +4.36 to 88.51); pure Ratio-LDN helps all 6 machines |
 | Multi-layer AdaBEAM `B6_adabeam_k5` (`Lmulti`, sub-band DMM + LOO Ratio-LDN `k=5`) & `E1_arc_adabeam` | `phase3/beats-adabeam` (post hoc) | single BEATs eval **+3.60 [+3.17, +4.02]** (→ **95.86** pooled / **96.01** per-ID, ToyConveyor +11.95); `E1_arc_adabeam` eval **+0.20 [+0.11, +0.29]** over `X1f` (→ 95.72) |
+| Wave-1.5 fusion `W15_full` / `W15_lite` (`COMB_ens` + `B6_adabeam_k5`, `α=0.35`) & valve-safe `VS_lite` (`FS_LDN` + 1 `B6`, `α=0.65`) | `phase3/wave15-fusion` (post hoc) | `W15_full` eval **96.78 / 96.77** (+1.27 vs `X1f`, +0.83 vs `COMB_ens`); `W15_lite` **96.80 / 96.78** at 0.75× `X1f` (3-seed 96.72); `VS_lite` **96.87 / 96.74** at 0.44× `X1f` (6/6 machines ≥ `X1f`, valve 96.77) |
 
 ## What did not work
 
@@ -147,11 +164,12 @@ where it helps.
 ## Caveats
 
 - **Post hoc systems.**
-  - X1f-lite (`phase3/beats-count`), `COMB_single` / `COMB_ens` / `X1f_v2` (`phase3/backend-v2`), and
-    `B6_adabeam_k5` / `E1_arc_adabeam` (`phase3/beats-adabeam` fine-tuned) re-score existing checkpoints
-    whose eval scores had already been seen under earlier rules (though every Wave-1 rule was selected
-    strictly on dev and gated on eval once). Only frozen `BEATs_iter3` in `phase3/beats-adabeam` was
-    never previously evaluated on eval.
+  - X1f-lite (`phase3/beats-count`), `COMB_single` / `COMB_ens` / `X1f_v2` (`phase3/backend-v2`),
+    `B6_adabeam_k5` / `E1_arc_adabeam` (`phase3/beats-adabeam` fine-tuned), and `W15_full` /
+    `W15_lite` / `VS_lite` / `W15_2net` (`phase3/wave15-fusion`) re-score existing checkpoints
+    whose eval scores had already been seen under earlier rules (though every Wave-1/1.5 rule was
+    selected strictly on dev and gated on eval once). Only frozen `BEATs_iter3` in
+    `phase3/beats-adabeam` was never previously evaluated on eval.
   - X1f's recipe was fixed on dev before its fresh from-scratch members were scored (E7 in
     `synthesis/ensemble-g8`). Its 3 BEATs networks, though, are the ones from `ablation/beats`, whose
     eval scores were seen before X1f existed. Only the from-scratch part of X1f is fresh.

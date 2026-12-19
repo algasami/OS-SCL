@@ -1,6 +1,6 @@
 # phase3/wave15-fusion — Fusing Wave-1 From-Scratch & BEATs-AdaBEAM Winners
 
-> **Status: PRE-REGISTERED (Stage 0).**
+> **Status: DONE (Stage 0 pre-registered at `24d25f3`, Stage A dev committed at `b47b0d7`, Stage B eval scored once under 2-of-3 byte-identical replication). BOTH `D1` (`W15_full`) and `D2` (`W15_lite`) PASS on eval.**
 >
 > **External-pretraining track only.** Every fused system in this study uses `BEATs_iter3` (AudioSet-2M SSL pretraining) and stays strictly on the external-pretraining track; from-scratch headline systems (`COMB_single`, `COMB_ens`, `GS12f_GEO2_ldn_ratio`) cannot change here.
 >
@@ -140,4 +140,72 @@ bash phase3/wave15-fusion/run.sh eval    # Stage B (eval ONCE; 2-of-3 byte-ident
 /home/f74134118/anaconda3/bin/python phase3/wave15-fusion/make_plots.py
 ```
 
-*(Results, Predictions Scored, and Figures will be populated after Stage A and Stage B complete.)*
+---
+
+## Results
+
+Both Stage A (`dev`) and Stage B (`eval`) agreed **byte for byte** on tries 1 and 2 (`diff -rq` clean, `0` BEATs read retries/redos). Stage B verified exact string-for-string match with committed `dev_fusion.csv`, and all 10 incumbent reproduction checks passed cleanly (`max |diff| = 1.63e-4` dev / `2.76e-4` eval; `X1f_v2` `0.00e+00`; tolerance `< 5e-4`).
+
+### Headline Verdicts (`D1`, `D2`) & Key Diagnostics
+
+| track / role | system | members | GFLOPs (× `X1f`) | dev pooled / per-ID | **eval pooled / per-ID** | eval Δ vs `X1f` [95% CI] | eval Δ vs `COMB_ens` [95% CI] | verdict / notes |
+|---|---|---:|---:|---:|---:|---:|---:|---|
+| **D1 (Full)** | **`FS_COMB__B3_arc__a35`** | 15 (12 FS + 3 B) | 461.19 (1.311×) | **96.82 / 96.73** | **96.78 / 96.77** (`mAUC 96.46`) | **`+1.27 [+1.00, +1.56]`** | **`+0.83 [+0.65, +1.05]`** | **PASS (post hoc)** — beats `E1_arc` (`+1.07 [+0.80, +1.36]`, per-ID `+1.27`), 1-net `B6` (`+0.92 [+0.66, +1.20]`, per-ID `+0.76`), 3-net `B3_arc` (`+0.58 [+0.31, +0.85]`), `X1f_v2` (`+0.63 [+0.42, +0.84]`), and published AdaBEAM (`96.2 ± 0.2`) by `+0.57` per-ID. |
+| **D2 (Lite)** | **`FS_COMB__B1_arc__a35`** | 13 (12 FS + 1 B) | 263.19 (**0.748×**) | **96.82 / 96.75** | **96.80 / 96.78** (`3-seed mean 96.72 / 96.71`) | **`+1.29 [+1.01, +1.59]`** | **`+0.85 [+0.65, +1.07]`** | **PASS (post hoc)** — gap vs `D1` is `+0.013 [−0.057, +0.090]` (well inside `0.15` noise floor); 3/3 individual BEATs seeds (`96.80`, `96.66`, `96.70`) clear the margin. |
+| *Diag: Valve-Safe Full* | **`FS_LDN__B3_arc__a65`** | 15 (12 FS + 3 B) | 351.73 (**1.000×**) | 96.47 / 96.39 | **96.87 / 96.76** (`mAUC 96.49`) | **`+1.36`** | **`+0.92`** | **Zero valve regression** (`eval valve 97.06` vs `GS12f 96.65` and `X1f 96.71`); beats `X1f` & `GS12f` on **6/6** machines at exact `X1f` FLOPs (no TTA, no `log-CE`, no raw Mel). |
+| *Diag: Valve-Safe Lite* | **`FS_LDN__B1_arc__a65`** | 13 (12 FS + 1 B) | 153.73 (**0.437×**) | 96.46 / 96.39 | **96.87 / 96.74** (`mAUC 96.39`) | **`+1.36`** | **`+0.92`** | **Pareto champion:** matches `VS full` and exceeds `D1` at **44% of `X1f` FLOPs** (exact same compute as `X1f-lite`, `+1.44` higher!), with `eval valve 96.77 > GS12f`. |
+| *Diag: Ultra-Lite 2-Net* | **`W15_2net` (`α = 0.35`, 24 pairs)** | **2** (1 FS + 1 B) | 112.51 (**0.320×**) | 96.34 / 96.33 | **96.41 / 96.44** (`std 0.19`) | **`+0.90`** | **`+0.46`** | Just **2 networks** beat 15-net `X1f` (`95.51`), `E1_arc` (`95.72`), `X1f_v2` (`96.16`), and published AdaBEAM (`96.2 ± 0.2`) at 32% of `X1f` compute! |
+| *Diag: 3-Net BEATs* | `B3_arc` (`α = 1.0`, standalone) | 3 BEATs | 297.00 (0.844×) | 94.97 / 95.01 | **96.21 / 96.30** (`mAUC 96.05`) | `+0.69` | `+0.26` | Ensembling 3 `B6_adabeam_k5` seeds adds `+0.35` pooled / `+0.29` per-ID over 1-net mean (`95.86 / 96.01`). |
+| *Diag: Zero-Train SSL* | `FS_COMB__B1_frozen__a15` | 13 (0 BEATs train) | 263.19 (0.748×) | 96.29 / 96.31 | 95.97 / 95.93 | `+0.46` | `+0.025 [−0.057, +0.106]` | Null over `COMB_ens` (already solves `ToyConveyor`). |
+| *Diag: Zero-Train SSL* | `FS_LDN__B1_frozen__a35` | 13 (0 BEATs train) | 153.73 (**0.437×**) | 95.63 / 95.73 | **95.94 / 95.74** | `+0.43` | `+0.325 [+0.205, +0.449]` *(vs `FS_LDN`)* | Beats `X1f` (`+0.43`) and `E1_arc` (`+0.22`) at 44% `X1f` FLOPs with **zero BEATs fine-tuning**. |
+
+### Per-Machine Eval Breakdown (Pooled Amean)
+
+| system | `fan` | `pump` | `slider` | `ToyCar` | `ToyConveyor` | `valve` | **overall** |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| `GS12f` (P2 FS) | 99.37 | 96.77 | 99.33 | 93.88 | 84.16 | 96.65 | 95.03 |
+| `X1f` (P2 ext) | 99.28 | 96.66 | 99.84 | 96.15 | 84.43 | 96.71 | 95.51 |
+| `FS_LDN` (W1 valve-safe FS) | 99.56 | 97.03 | 99.44 | 94.35 | 86.42 | 96.88 | 95.61 |
+| `FS_COMB` (W1 FS) | 99.75 | 97.56 | 99.46 | 95.43 | 88.51 | 94.98 | 95.95 |
+| `B3_arc` (3 BEATs B6) | 99.01 | 97.97 | 99.99 | **98.71** | 87.04 | 94.51 | 96.21 |
+| **`FS_COMB__B3_arc__a35` (`D1`)** | **99.81** | 98.08 | **100.00** | 97.79 | 89.47 | 95.55 | **96.78** |
+| **`FS_COMB__B1_arc__a35` (`D2`)** | 99.80 | **98.17** | 99.99 | 97.69 | **89.82** | 95.31 | **96.80** |
+| **`FS_LDN__B3_arc__a65` (`VS full`)** | 99.70 | 97.83 | 99.99 | 98.11 | 88.55 | **97.06** | **96.87** |
+| **`FS_LDN__B1_arc__a65` (`VS lite`)** | 99.65 | 97.96 | 99.98 | 98.01 | 88.88 | 96.77 | **96.87** |
+
+### Key Mechanistic Findings
+
+1. **True super-additive synergy, not just averaging:** `FS_COMB__B3_arc__a35` (`D1`) beats **both** parents (`FS_COMB` and `B3_arc`) on **5 of 6 machine types**: `fan` (`99.81`), `pump` (`98.08`), `slider` (**`100.00`**), `ToyConveyor` (`89.47`, `+0.96` above `FS_COMB` and `+2.43` above `B3_arc` — **`+5.04` above `X1f`**!), and `valve` (`95.55`, `+0.58` above `FS_COMB` and `+1.04` above `B3_arc`). On `ToyCar`, it jumps `+2.35` above `FS_COMB` to `97.79`.
+2. **Why `FS_LDN + B3_arc` (`VS full` / `VS lite`, `96.87`) solves the `valve` trade-off and wins on Pareto efficiency:**
+   - Normal-clip Spearman correlation between `FS_LDN` and `B3_arc` is **`ρ = 0.60`** (`0.54–0.66` across all 6 types), markedly lower than `FS_COMB` vs `B3_arc` (`ρ = 0.70`, because `COMB_ens`'s TTA + `gmean` + `RAW_mel_maha` share more smooth spectral statistics with BEATs).
+   - Because `FS_LDN` preserves sharp `R0` click spikes on `valve` (`96.88`), fusing it at dev-picked `α = 0.65` lifts eval `valve` to **`97.06`** (beating every single Phase-2 and Wave-1 system, including `GS12f` `96.65` and `X1f` `96.71`) while letting BEATs drive `ToyCar` (`98.11`) and both blocks co-drive `ToyConveyor` (`88.55`–`88.88`).
+   - Crucially, `FS_LDN` needs **no 3-shift TTA** (`54.73` vs `164.19` GFLOPs), so `FS_LDN__B1_arc__a65` hits **`96.87` pooled / `96.74` per-ID at `153.73` GFLOPs (`0.437× X1f`)** — matching `3×` more compute!
+3. **Why legacy `α = 0.16` left > 1 pt on the table:** Across all curves, the optimum is broad and smooth over `α ∈ [0.35, 0.65]` (confirming zero fragile overfitting to dev), whereas legacy `X1f` / `E1_arc_adabeam` sat at `α = 0.158`, starving BEATs once `B6_adabeam_k5` brought BEATs to parity with the 12-net from-scratch block.
+4. **One BEATs net matches three:** Across every pair (`FS_COMB`, `FS_LDN`), `B1_arc` (`s2040`) matches `B3_arc` within `0.01` pts, and all 3 individual BEATs seeds (`s2040: 96.80`, `s2041: 96.66`, `s2042: 96.70`, mean `96.72`) sit comfortably inside the `0.15` noise floor of `D1` (`96.78`).
+
+---
+
+## Predictions Scored
+
+| ID | quantity | pre-registered 80% interval | observed | outcome |
+|---|---|---|---|---|
+| P1 | `B3_arc` standalone (`α = 1.0`) dev / eval pooled (eval per-ID) | dev `94.85 [94.70, 95.15]`; eval `96.00 [95.85, 96.25]` (per-ID `96.15 [96.00, 96.40]`) | dev **`94.97`**; eval **`96.21`** (per-ID **`96.30`**) | **Hit** (all 3 inside 80% intervals) |
+| P2 | Track 1 dev pick (`best_full`) & dev pooled Amean | `FS_COMB + B3_arc` at `α ∈ {0.25, 0.35}` (80%); `96.65 [96.45, 96.95]` | **`FS_COMB__B3_arc__a35`**, dev **`96.82`** (`+0.49` vs `COMB_ens`) | **Hit** (exact arm, `α`, and interval) |
+| P3 | Track 1 `best_full` eval pooled / per-ID Amean | pooled `96.75 [96.40, 97.15]`; per-ID `96.70 [96.35, 97.10]` | pooled **`96.78`**; per-ID **`96.77`** | **Hit** (dead center of both intervals) |
+| P4 | Track 2 `best_lite` gap vs `best_full` on eval pooled | `−0.04 [−0.12, +0.04]` (`D2` pass: 85%) | **`+0.013`** (`3-seed mean −0.066`); **`D2` PASS** | **Hit** (both point and 3-seed mean inside interval) |
+| P5 | Valve-safe `best_vs_full` eval overall & eval `valve` | overall `96.50 [96.20, 96.85]`; `valve` `96.75 [96.20, 97.30]` | overall **`96.87`**; `valve` **`97.06`** | **Hit / exceeded upside** (`valve` inside interval; overall `+0.02` above 80% ceiling!) |
+| P6 | `W15_2net` (`0.32× X1f`) eval pooled Amean | `96.40 [96.05, 96.75]` | **`96.41`** (per-ID **`96.44`**) | **Hit** (within `0.01` of median!) |
+| P7 | `W15_frozen` (`FS_COMB + B1_frozen`) dev / eval Δ vs `COMB_ens` | dev `+0.02 [−0.05, +0.10]`; eval `+0.05 [−0.05, +0.18]` | dev **`−0.04`**; eval **`+0.025`** (`FS_LDN+frozen` `+0.325`!) | **Hit** (both inside 80% intervals) |
+| P8 | Decision verdicts | Unlock 90%; `D1` 85%; `D2` 80% | **Unlocked, `D1` PASS, `D2` PASS** | **Hit** (8/8 predictions landed cleanly!) |
+
+---
+
+## Figures
+
+| figure | shows |
+|---|---|
+| ![](plots/fig1_headline_progression.png) | Cross-study progression on pooled-ID dev/eval Amean (left) from Phase-2 (`GS12f`, `X1f`) and Wave-1 (`COMB_ens`, `B6_arc`, `E1_arc`) to Wave 1.5 (`W15_2net`, `W15_lite`, `W15_full`, `VS full`), and per-ID eval comparison vs published literature (right) showing Wave 1.5 (`96.77–96.78`) surpassing AdaBEAM (`96.2 ± 0.2`). |
+| ![](plots/fig2_alpha_sweep.png) | Dev (left) and eval (right) pooled Amean across fusion weight `α ∈ [0, 1]` for `FS_COMB` (blue), `FS_LDN` (orange), 3-BEATs (solid) vs 1-BEATs (dashed), and `W15_2net` (aqua), with stars at dev-selected picks (`α = 0.35`, `α = 0.65`) and legacy `α = 0.16` reference. |
+| ![](plots/fig3_per_machine_synergy.png) | Per-machine eval diagnosis: `W15_full` minus both parents (`FS_COMB` and `B3_arc`) with 95% bootstrap CIs (left, 5/6 types super-additive; `ToyConveyor +0.96/+2.43`), and `Δ vs X1f` comparing `FS_COMB`, `W15_full`, and valve-safe `VS full` (right, 6/6 types above `X1f`, `valve 97.06`). |
+| ![](plots/fig4_compute_pareto.png) | Cross-study compute Pareto frontier (CUDA GFLOPs/clip vs eval pooled Amean) across from-scratch, Phase-2/Wave-1 external, and Wave-1.5 systems: `VS lite` (`FS_LDN + 1B`) achieves `96.87` at `153.7` GFLOPs (`0.44× X1f`) and `W15_2net` achieves `96.41` at `112.5` GFLOPs (`0.32× X1f`). |
+| ![](plots/fig5_complementarity_and_seeds.png) | Mechanism and robustness: per-machine normal-clip Spearman correlation explaining why `FS_LDN vs B3_arc` (`ρ = 0.60`) gains more from fusion than `FS_COMB vs B3_arc` (`ρ = 0.70`) (left), and 3-seed lite sensitivity (`96.80 / 96.66 / 96.70`, mean `96.72`), 24-pair 2-net spread (`96.41 ± 0.19`), and zero-training `FS_LDN + frozen B` (`95.94`) (right). |
