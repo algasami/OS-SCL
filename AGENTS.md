@@ -87,7 +87,7 @@ Phases share one per-study layout: `ablation/` (phase 1, closed), `synthesis/` (
   results/           scratch logs & dumps — NEVER track anything under results/
 ```
 
-- **Nothing under `results/` may be committed** (`.gitignore` excludes `*.log`, `*.pth`, `*.npz`, `*.pyc`, not `results/*.json` or `results/*.csv`).
+- **Nothing under `results/` may be committed** (ignored via `results/` in `.gitignore`).
 - **`check_points/` is gitignored scratch** (weights, `config.json`, `done`, resume states); never read it from plot scripts or treat it as durable.
 - Write eval CSVs straight to `scores/` via `eval.py --csv <path>`, resolve cross-study scores with `ablation/scores_path.py` (covers `ablation/`, `synthesis/`, and `phase3/`), distill curves before log cleanup, ship comprehensive figures (both concise headline and explanatory/diagnostic plots, interconnecting other studies where pertinent — see `plot-study` skill), and supersede earlier findings by annotation rather than rewriting prior numbers.
 
