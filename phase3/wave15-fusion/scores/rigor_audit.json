@@ -1,0 +1,94 @@
+{
+  "exact_loo_check": {
+    "COMB_single (8-seed mean)": {
+      "diff_Amean": -0.0085,
+      "diff_perID": -0.0122,
+      "exact_loo_Amean": 95.2385,
+      "exact_loo_perID": 95.2492,
+      "std_Amean": 95.247,
+      "std_perID": 95.2614
+    },
+    "FS_COMB": {
+      "diff_Amean": -0.0018,
+      "diff_perID": 0.0011,
+      "exact_loo_Amean": 95.9484,
+      "exact_loo_perID": 95.8657,
+      "std_Amean": 95.9501,
+      "std_perID": 95.8646
+    },
+    "FS_LDN": {
+      "diff_Amean": -0.0133,
+      "diff_perID": -0.0131,
+      "exact_loo_Amean": 95.5987,
+      "exact_loo_perID": 95.369,
+      "std_Amean": 95.6121,
+      "std_perID": 95.3821
+    },
+    "VS_full (a65)": {
+      "diff_Amean": -0.0009,
+      "diff_perID": -0.0022,
+      "exact_loo_Amean": 96.8735,
+      "exact_loo_perID": 96.7598,
+      "std_Amean": 96.8745,
+      "std_perID": 96.7619
+    },
+    "VS_lite (s2040, a65)": {
+      "diff_Amean": -0.0036,
+      "diff_perID": -0.0021,
+      "exact_loo_Amean": 96.8705,
+      "exact_loo_perID": 96.742,
+      "std_Amean": 96.8741,
+      "std_perID": 96.7441
+    },
+    "W15_full (a35)": {
+      "diff_Amean": 0.0085,
+      "diff_perID": 0.0091,
+      "exact_loo_Amean": 96.7925,
+      "exact_loo_perID": 96.7788,
+      "std_Amean": 96.784,
+      "std_perID": 96.7697
+    }
+  },
+  "vs_lite_3seed_sensitivity": [
+    {
+      "AUC": 98.3299,
+      "Amean": 96.8741,
+      "Amean_perID": 96.7441,
+      "beats_seed": "BEATsASD_bt_arc_s2040",
+      "eval_ToyConveyor": 88.8791,
+      "eval_valve": 96.7707,
+      "mAUC": 96.3944,
+      "pAUC": 95.4183
+    },
+    {
+      "AUC": 98.1885,
+      "Amean": 96.701,
+      "Amean_perID": 96.5486,
+      "beats_seed": "BEATsASD_bt_arc_s2041",
+      "eval_ToyConveyor": 87.3561,
+      "eval_valve": 97.3571,
+      "mAUC": 96.2715,
+      "pAUC": 95.2136
+    },
+    {
+      "AUC": 98.3146,
+      "Amean": 96.7805,
+      "Amean_perID": 96.6994,
+      "beats_seed": "BEATsASD_bt_arc_s2042",
+      "eval_ToyConveyor": 88.3054,
+      "eval_valve": 96.9435,
+      "mAUC": 96.4262,
+      "pAUC": 95.2465
+    },
+    {
+      "AUC": 98.2777,
+      "Amean": 96.7852,
+      "Amean_perID": 96.664,
+      "beats_seed": "mean",
+      "eval_ToyConveyor": 88.1802,
+      "eval_valve": 97.0237,
+      "mAUC": 96.3641,
+      "pAUC": 95.2928
+    }
+  ]
+}

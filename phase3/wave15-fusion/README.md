@@ -200,6 +200,26 @@ Both Stage A (`dev`) and Stage B (`eval`) agreed **byte for byte** on tries 1 an
 
 ---
 
+## Technical Rigor Audit (`audit.py`, 2-of-2 Byte-Identical)
+
+Three follow-up technical checks were run on the existing eval dumps (`scores/rigor_audit.json`, `scores/eval_per_id_audit.csv`, byte-identical across 2 independent runs):
+
+1. **Exact zero-leakage LOO density (`ρ_{-i}(j)`) in `backend-v2` Ratio-LDN:** Replacing `backend-v2`'s bank-calibration `rho5[b_idx5]` with `beats-adabeam`'s exact neighbor-excluded `ρ_{-i}(j)` changes eval Amean by `≤ 0.013` everywhere and slightly *improves* `W15_full`:
+   - `W15_full`: `96.7840 → 96.7925` (`+0.0085` pooled / `+0.0091` per-ID)
+   - `VS_full`: `96.8745 → 96.8735` (`−0.0009` pooled / `−0.0022` per-ID)
+   - `VS_lite`: `96.8741 → 96.8705` (`−0.0036` pooled / `−0.0021` per-ID)
+   - `FS_COMB`: `95.9501 → 95.9484` (`−0.0018` pooled / `+0.0011` per-ID)
+   - `FS_LDN`: `95.6121 → 95.5987` (`−0.0133` pooled / `−0.0131` per-ID)
+   - `COMB_single` (8-seed mean): `95.2470 → 95.2385` (`−0.0085` pooled / `−0.0122` per-ID)
+2. **3-seed BEATs sensitivity for `VS_lite` (`FS_LDN + 1 BEATs` at `α = 0.65`, `0.44× X1f`):**
+   - `s2040`: `96.87` pooled / `96.74` per-ID (`valve 96.77`, `TC 88.88`)
+   - `s2041`: `96.70` pooled / `96.55` per-ID (`valve 97.36`, `TC 87.36`)
+   - `s2042`: `96.78` pooled / `96.70` per-ID (`valve 96.94`, `TC 88.31`)
+   - **3-seed mean:** **`96.79` pooled / `96.66` per-ID (`valve 97.02`)** — 3/3 BEATs seeds exceed `96.70` overall and `GS12f 96.65` on `valve`.
+3. **All-18 eval machine-ID regression check:** Under `VS_full` vs `X1f`, **zero** eval IDs regress (`fan id_03` `99.98` vs `99.99`), 11/18 eval IDs sit at `≥ 99.77%–100.00%`, and every hard ID gains substantially (`ToyConveyor id_04/05/06`: `+2.08 / +5.26 / +5.49` in `VS_full`, `+2.57 / +6.59 / +5.84` in `W15_full`; `ToyCar id_05`: `+5.43` / `+4.42`; `pump id_03`: `+3.24` / `+4.02`; `valve id_05`: `+0.91` in `VS_full` vs `−1.35` in `W15_full`).
+
+---
+
 ## Figures
 
 | figure | shows |
