@@ -44,6 +44,21 @@ class LeakyReLUHead(nn.Module):
         return self.head(x)
 
 
+class WideHead(nn.Module):
+    """Un-bottlenecked full-rank BNNeck head (phase3/mfn-v2, --ht wide):
+    replaces BasicHead's 128->64->128 ReLU choke with a single Linear(in_dim, 128) + BN(128)."""
+
+    def __init__(self, in_dim=128):
+        super(WideHead, self).__init__()
+        self.head = nn.Sequential(
+            nn.Linear(in_dim, 128, bias=False),
+            nn.BatchNorm1d(128),
+        )
+
+    def forward(self, x):
+        return self.head(x)
+
+
 class ECA(nn.Module):
     """Efficient channel attention (Wang et al., CVPR 2020): GAP -> 1-D conv over
     channels -> sigmoid -> channel-wise scale. Kernel from the paper's adaptive
@@ -322,7 +337,7 @@ class SCLTFSTgramMFN(nn.Module):
         self.cfg = cfg
 
         self.arcface = ArcMarginProduct(in_features=c_dim, out_features=num_classes,
-                                        m=m, s=s)
+                                        m=m, s=s, sub=int(cfg.get('arc_sub') or 1))
 
         # lean: build only the branches this fussion mode consumes, and no dead TFgram
         # modules. Changes the state_dict keys and the init draw order (ablation/fast-recipe).
@@ -349,6 +364,10 @@ class SCLTFSTgramMFN(nn.Module):
             self.head = BasicHead(emb_dim)
         elif head_type == 'leaky_relu':
             self.head = LeakyReLUHead(emb_dim)
+        elif head_type == 'wide':
+            self.head = WideHead(emb_dim)
+        else:
+            raise ValueError(f'unknown head type: {head_type!r}')
         if self.spec_branch:
             self.specnet = SpecNet(emb=c_dim)
 

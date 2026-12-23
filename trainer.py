@@ -40,7 +40,12 @@ class Trainer:
         self.optimizer = torch.optim.AdamW(
             [p for p in self.net.parameters() if p.requires_grad], lr=lr)
 
-        self.ema_optimizer = WeightEMA(self.net, self.ema_net, skip_keys=ema_skip_keys)
+        self.ema_fix = bool(cfg.get('ema_fix'))
+        ema_alpha = cfg.get('ema_alpha')
+        if ema_alpha is None:
+            ema_alpha = 0.9995 if self.ema_fix else 0.9999
+        self.ema_optimizer = WeightEMA(self.net, self.ema_net, alpha=float(ema_alpha),
+                                       skip_keys=ema_skip_keys, fix=self.ema_fix)
 
         self.scheduler = torch.optim.lr_scheduler.CosineAnnealingLR(self.optimizer, T_max=epochs,
                                                                     eta_min=0.1 * float(lr))
@@ -88,9 +93,15 @@ class Trainer:
         self.skipped = 0
 
         # --wave_aug (ablation/lit-arms): the Sensors 26:3214 recipe, applied to the
-        # batch on the GPU before mixup; augmented clips get their mel recomputed there
+        # batch on the GPU before mixup; augmented clips get their mel recomputed there.
+        # --aug_v2 / --mixup_fix (phase3/mfn-v2): SNR-relative noise + small jitter +
+        # SpecAugment, and folded-lambda mixup with physically exact gpu_mel(mixed_wavs).
         self.wave_aug = bool(cfg.get('wave_aug'))
-        if self.wave_aug:
+        self.aug_v2 = bool(cfg.get('aug_v2'))
+        self.mixup_fix = bool(cfg.get('mixup_fix'))
+        if self.wave_aug and self.aug_v2:
+            raise ValueError('set at most one of --wave_aug 1 and --aug_v2 1')
+        if self.wave_aug or self.aug_v2 or self.mixup_fix:
             from dataloader import Wave2Mel
             w2m = Wave2Mel()
             w2m.mel_transform.to(self.device)
@@ -131,6 +142,8 @@ class Trainer:
 
                 if self.wave_aug:
                     x_wavs, x_mels = self.augment(x_wavs, x_mels)
+                elif self.aug_v2:
+                    x_wavs, x_mels = self.augment_v2(x_wavs, x_mels)
 
                 if self.permix:
                     mixed_x_wavs, mixed_x_mels, lam_dom = permix_data(x_wavs, x_mels, labels,
@@ -144,8 +157,13 @@ class Trainer:
                     sum_dom += l_dom.item()
                     sum_lam += lam_dom.mean().item()
                 else:
-                    mixed_x_wavs, mixed_x_mels, y_a, y_b, lam, mixed_y = mixup_data(x_wavs, x_mels, labels,
-                                                                                    self.device)
+                    mixed_x_wavs, mixed_x_mels, y_a, y_b, lam, mixed_y = mixup_data(
+                        x_wavs, x_mels, labels, self.device, fold_lam=self.mixup_fix)
+                    if self.mixup_fix:
+                        with torch.no_grad():
+                            mixed_x_mels = self.gpu_mel(mixed_x_wavs)
+                    if self.aug_v2:
+                        mixed_x_mels = self.spec_augment(mixed_x_mels)
                     with torch.autocast('cuda', dtype=self.amp_dtype, enabled=self.amp):
                         logits, feature = self.net(mixed_x_wavs, mixed_x_mels, labels)
                     loss = os_scl(self.criterion, logits, y_a, y_b, lam,
@@ -240,6 +258,7 @@ class Trainer:
                'numpy': np.random.get_state(), 'python': random.getstate()}
         torch.save({'epoch': epoch, 'min_val_loss': min_val_loss, 'valid_loss': valid_loss,
                     'net': self.net.state_dict(), 'ema_net': self.ema_net.state_dict(),
+                    'ema_num_updates': self.ema_optimizer.num_updates,
                     'optimizer': self.optimizer.state_dict(), 'scheduler': self.scheduler.state_dict(),
                     'scaler': self.scaler.state_dict(), 'rng': rng}, path + '.tmp')
         os.replace(path + '.tmp', path)
@@ -253,6 +272,7 @@ class Trainer:
         st = torch.load(path, map_location=self.device, weights_only=False)  # our own file: RNG state is not tensors
         self.net.load_state_dict(st['net'])
         self.ema_net.load_state_dict(st['ema_net'])
+        self.ema_optimizer.num_updates = int(st.get('ema_num_updates', 0))
         self.optimizer.load_state_dict(st['optimizer'])
         self.scheduler.load_state_dict(st['scheduler'])
         self.scaler.load_state_dict(st['scaler'])
@@ -301,6 +321,61 @@ class Trainer:
             mels = mels.clone()
             mels[touched] = self.gpu_mel(wavs[touched])
         return wavs, mels
+
+    @torch.no_grad()
+    def augment_v2(self, wavs, mels, p=0.3):
+        """Clean waveform augmentation (phase3/mfn-v2, --aug_v2 1):
+        - SNR-relative Gaussian noise: SNR ~ U[15, 30] dB scaled by each clip's RMS (p=0.3),
+          fixing the 7x RMS disparity across machines in legacy --wave_aug.
+        - Small circular jitter: +/- U[0.5%, 1.5%] of clip length (p=0.3), matching TTA's
+          +/-1% scale and avoiding the destructive +/-3-8% shift on eval ToyCar id_05.
+        When --mixup_fix 1 is active, mixed_x_mels is recomputed after mixup so no
+        redundant pre-mixup mel recomputation is needed.
+        """
+        b, dev = wavs.shape[0], wavs.device
+        u = lambda lo, hi: lo + (hi - lo) * torch.rand(b, 1, 1, device=dev)   # noqa: E731
+        noise = torch.rand(b, device=dev) < p
+        shift = torch.rand(b, device=dev) < p
+        wavs = wavs.clone()
+        if noise.any():
+            rms = wavs.pow(2).mean(dim=-1, keepdim=True).sqrt().clamp_min(1e-6)
+            snr_db = u(15.0, 30.0)
+            noise_std = rms * torch.pow(10.0, -snr_db / 20.0)
+            wavs[noise] += (torch.randn_like(wavs) * noise_std)[noise]
+        if shift.any():
+            n = wavs.shape[-1]
+            k = (u(0.005, 0.015).view(b) * n).long().clamp_min(1) * (
+                torch.randint(0, 2, (b,), device=dev) * 2 - 1
+            )
+            for i in torch.nonzero(shift).flatten().tolist():
+                wavs[i] = torch.roll(wavs[i], int(k[i]), dims=-1)
+        touched = noise | shift
+        if touched.any() and not self.mixup_fix:
+            mels = mels.clone()
+            mels[touched] = self.gpu_mel(wavs[touched])
+        return wavs, mels
+
+    @torch.no_grad()
+    def spec_augment(self, mels, p=0.5, max_f=12, max_t=24):
+        """Light SpecAugment on Log-Mel (phase3/mfn-v2, --aug_v2 1): with prob p per clip,
+        apply 1 frequency mask (width U[1, max_f]) and 1 time mask (width U[1, max_t]),
+        filling with the clip's own mean dB value. Waveform branches remain untouched."""
+        b, _, n_f, n_t = mels.shape
+        dev = mels.device
+        mask_do = torch.rand(b, device=dev) < p
+        if not mask_do.any():
+            return mels
+        mels = mels.clone()
+        means = mels.mean(dim=(2, 3), keepdim=True)
+        for i in torch.nonzero(mask_do).flatten().tolist():
+            fill = means[i]
+            fw = int(torch.randint(1, max_f + 1, (1,), device=dev).item())
+            f0 = int(torch.randint(0, n_f - fw + 1, (1,), device=dev).item())
+            mels[i, :, f0:f0 + fw, :] = fill
+            tw = int(torch.randint(1, max_t + 1, (1,), device=dev).item())
+            t0 = int(torch.randint(0, n_t - tw + 1, (1,), device=dev).item())
+            mels[i, :, :, t0:t0 + tw] = fill
+        return mels
 
     def kd_loss(self, wavs, mels, labels, feature):
         """tau^2 * KL(p_T || p_S) on margin-free 30*cos, p_T the teachers' mean softmax.

@@ -37,7 +37,7 @@ def parse_arguments():
     parser.add_argument('--epoch', type=int, help='Number of epochs')
     parser.add_argument('--batch_size', type=int, help='Batch size')
     parser.add_argument('--fussion', type=int, help='Fussion')
-    parser.add_argument('--ht', type=str, help=' basic or leaky_relu')
+    parser.add_argument('--ht', type=str, help='basic, leaky_relu, or wide (BNNeck)')
     parser.add_argument('--seed', type=int, help='Random seed')
     parser.add_argument('--num_workers', type=int, help='DataLoader workers (0 = original behaviour)')
     parser.add_argument('--tf_act', type=str, choices=['relu', 'leaky', 'linear'],
@@ -99,6 +99,16 @@ def parse_arguments():
                         help="START,END epochs (ablation/margin-warmup): the student's ArcFace margin is 0 "
                              "before START, ramps linearly per step to --m at END, then stays at --m. "
                              "The EMA net (validation, probe, model.pth) always uses --m. Off by default")
+    parser.add_argument('--ema_fix', type=int, choices=[0, 1],
+                        help='1 = fix WeightEMA BN buffer decay and add EMA decay warmup (phase3/mfn-v2)')
+    parser.add_argument('--ema_alpha', type=float,
+                        help='WeightEMA decay target (default 0.9999 legacy; 0.9995 when --ema_fix 1)')
+    parser.add_argument('--mixup_fix', type=int, choices=[0, 1],
+                        help='1 = fold mixup lam=max(lam,1-lam) and recompute Log-Mel from mixed_wavs (phase3/mfn-v2)')
+    parser.add_argument('--aug_v2', type=int, choices=[0, 1],
+                        help='1 = SNR-relative noise [15,30] dB + small +/-0.5-1.5%% jitter + light SpecAugment (phase3/mfn-v2)')
+    parser.add_argument('--arc_sub', type=int,
+                        help='Number of ArcFace sub-centers per class (default 1; e.g. 16 for Sub-Cluster ArcFace)')
 
     return parser.parse_args()
 

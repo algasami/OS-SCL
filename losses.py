@@ -161,11 +161,13 @@ class SupConLoss(nn.Module):
 
 
 class WeightEMA(object):
-    def __init__(self, model, ema_model, alpha=0.9999, skip_keys=()):
+    def __init__(self, model, ema_model, alpha=0.9999, skip_keys=(), fix=False):
 
         self.model = model
         self.ema_model = ema_model
-        self.alpha = alpha
+        self.alpha = float(alpha)
+        self.fix = bool(fix)
+        self.num_updates = 0
         state, ema_state = model.state_dict(), ema_model.state_dict()
         self.params = list(state.values())
         self.ema_params = list(ema_state.values())
@@ -180,6 +182,18 @@ class WeightEMA(object):
                         if k not in skip_keys]
 
     def step(self):
+        if self.fix:
+            # phase3/mfn-v2: warmup EMA decay from epoch 1 and never apply manual
+            # weight decay in WeightEMA (which previously shrank BN running_mean /
+            # running_var buffers to 0.72x over 300 epochs; AdamW already decays params).
+            self.num_updates += 1
+            alpha = min(self.alpha, (1.0 + self.num_updates) / (10.0 + self.num_updates))
+            one_minus_alpha = 1.0 - alpha
+            for param, ema_param in self.updates:
+                if ema_param.dtype == torch.float32:
+                    ema_param.mul_(alpha)
+                    ema_param.add_(param * one_minus_alpha)
+            return
         one_minus_alpha = 1.0 - self.alpha
         for param, ema_param in self.updates:
             if ema_param.dtype == torch.float32:

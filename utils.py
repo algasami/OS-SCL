@@ -21,7 +21,7 @@ def dataset_split(dataset, split_ratio=0.95):
 
 # Mixup is referred to https://github.com/facebookresearch/mixup-cifar10
 
-def mixup_data(x_wavs, x_mels, y, device, alpha=0.5):
+def mixup_data(x_wavs, x_mels, y, device, alpha=0.5, fold_lam=False):
     '''Returns mixed inputs, pairs of targets, and lambda,
     x_wav(32,1,160000),
     x_mel(32,1,128,313),
@@ -31,7 +31,8 @@ def mixup_data(x_wavs, x_mels, y, device, alpha=0.5):
         lam = np.random.beta(alpha, alpha)
     else:
         lam = 1
-    # lam = max(lam, 1 - lam)
+    if fold_lam:
+        lam = max(lam, 1.0 - lam)
     batch_size = x_mels.size()[0]
     index = torch.randperm(batch_size).to(device)
 
