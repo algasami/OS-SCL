@@ -104,7 +104,11 @@ def parse_arguments():
     parser.add_argument('--ema_alpha', type=float,
                         help='WeightEMA decay target (default 0.9999 legacy; 0.9995 when --ema_fix 1)')
     parser.add_argument('--mixup_fix', type=int, choices=[0, 1],
-                        help='1 = fold mixup lam=max(lam,1-lam) and recompute Log-Mel from mixed_wavs (phase3/mfn-v2)')
+                        help='1 = shorthand for --mixup_fold 1 --mixup_wavmel 1 (phase3/mfn-v2)')
+    parser.add_argument('--mixup_fold', type=int, choices=[0, 1],
+                        help='1 = fold mixup lam=max(lam,1-lam) so y_a is dominant (phase3/mfn-v2)')
+    parser.add_argument('--mixup_wavmel', type=int, choices=[0, 1],
+                        help='1 = recompute Log-Mel on GPU from mixed_x_wavs instead of dB-space mixup (phase3/mfn-v2)')
     parser.add_argument('--aug_v2', type=int, choices=[0, 1],
                         help='1 = SNR-relative noise [15,30] dB + small +/-0.5-1.5%% jitter + light SpecAugment (phase3/mfn-v2)')
     parser.add_argument('--arc_sub', type=int,

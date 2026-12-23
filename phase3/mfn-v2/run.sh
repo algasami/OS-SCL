@@ -28,10 +28,10 @@ train_one_arm() {
     local desc="mfnv2_${arm}_s${seed}"
     local ht="basic" extra=""
     case "$arm" in
-        m1) extra="--wave_aug 1 --wave_aug_ops noise,shift --ema_fix 1 --mixup_fix 1" ;;
-        m2) extra="--aug_v2 1 --ema_fix 1 --mixup_fix 1" ;;
-        m3) ht="wide"; extra="--wave_aug 1 --wave_aug_ops noise,shift --ema_fix 1 --mixup_fix 1 --arc_sub 16" ;;
-        m4) ht="wide"; extra="--aug_v2 1 --ema_fix 1 --mixup_fix 1 --arc_sub 16" ;;
+        m1) extra="--wave_aug 1 --wave_aug_ops noise,shift --ema_fix 1 --mixup_wavmel 1" ;;
+        m2) extra="--aug_v2 1 --ema_fix 1 --mixup_wavmel 1" ;;
+        m3) ht="wide"; extra="--wave_aug 1 --wave_aug_ops noise,shift --ema_fix 1 --mixup_wavmel 1 --arc_sub 16" ;;
+        m4) ht="wide"; extra="--aug_v2 1 --ema_fix 1 --mixup_wavmel 1 --arc_sub 16" ;;
         *)  echo "unknown arm: $arm"; return 1 ;;
     esac
     # shellcheck disable=SC2086

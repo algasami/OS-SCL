@@ -99,9 +99,11 @@ class Trainer:
         self.wave_aug = bool(cfg.get('wave_aug'))
         self.aug_v2 = bool(cfg.get('aug_v2'))
         self.mixup_fix = bool(cfg.get('mixup_fix'))
+        self.mixup_fold = bool(cfg.get('mixup_fold')) or self.mixup_fix
+        self.mixup_wavmel = bool(cfg.get('mixup_wavmel')) or self.mixup_fix
         if self.wave_aug and self.aug_v2:
             raise ValueError('set at most one of --wave_aug 1 and --aug_v2 1')
-        if self.wave_aug or self.aug_v2 or self.mixup_fix:
+        if self.wave_aug or self.aug_v2 or self.mixup_wavmel:
             from dataloader import Wave2Mel
             w2m = Wave2Mel()
             w2m.mel_transform.to(self.device)
@@ -158,8 +160,8 @@ class Trainer:
                     sum_lam += lam_dom.mean().item()
                 else:
                     mixed_x_wavs, mixed_x_mels, y_a, y_b, lam, mixed_y = mixup_data(
-                        x_wavs, x_mels, labels, self.device, fold_lam=self.mixup_fix)
-                    if self.mixup_fix:
+                        x_wavs, x_mels, labels, self.device, fold_lam=self.mixup_fold)
+                    if self.mixup_wavmel:
                         with torch.no_grad():
                             mixed_x_mels = self.gpu_mel(mixed_x_wavs)
                     if self.aug_v2:
@@ -350,7 +352,7 @@ class Trainer:
             for i in torch.nonzero(shift).flatten().tolist():
                 wavs[i] = torch.roll(wavs[i], int(k[i]), dims=-1)
         touched = noise | shift
-        if touched.any() and not self.mixup_fix:
+        if touched.any() and not self.mixup_wavmel:
             mels = mels.clone()
             mels[touched] = self.gpu_mel(wavs[touched])
         return wavs, mels
