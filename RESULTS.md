@@ -38,6 +38,13 @@ the feature front end. Params count the modules that run. All of it comes from
 | **`W15_lite`** (`FS_COMB` + 1 `B6_adabeam_k5` `s2040`, `α=0.35`, D2, post hoc) | **yes** | 13 | 98.33 / 95.31 | **96.82** | 98.35 / 95.24 | **96.80** *(3-seed 96.72)* | **96.75 / 96.78** | 263.19 **C** (0.748 of X1f) | 113.77 M **C** | `phase3/wave15-fusion/scores/decisions.json` |
 | *`VS_lite`* (`FS_LDN` + 1 `B6_adabeam_k5` `s2040`, `α=0.65`, valve-safe diag., post hoc) | **yes** | 13 | 98.10 / 94.81 | *96.46* | 98.33 / 95.42 | ***96.87*** *(valve 96.77)* | *96.39 / **96.74*** | **153.73 C** (0.437 of X1f) | 113.77 M **C** | `phase3/wave15-fusion/scores/decisions.json` |
 | *`W15_2net`* (1 `COMB_single` + 1 `B6_adabeam_k5`, `α=0.35`, 24-pair mean, post hoc) | **yes** | **2** | 98.01 / 94.68 | *96.34* | 98.09 / 94.73 | ***96.41*** *(±0.19)* | *96.33 / **96.44*** | **112.51 C** (0.320 of X1f) | 92.29 M **C** | `phase3/wave15-fusion/scores/{dev,eval}_2net.csv` |
+| **CLEAN `COMB_single`** (4 fresh seeds `2070–73`, frozen rule) | **no** | 1 | 97.52 / 93.42 | **95.47** | 97.30 / 93.23 | **95.26** | **95.51 / 95.26** | 13.51 **C** | 1.38 M | `phase3/wave15-fresh/scores/systems.csv` (`C1` PASS) |
+| **CLEAN `COMB_ens6`** (6 fresh nets: `4 G + 2 S`, frozen rule) | **no** | 6 | 98.13 / 94.50 | **96.31** | 97.89 / 94.15 | **96.02** | **96.39 / 95.86** | 82.04 **C** (0.233 of X1f) | 11.43 M **C** | `phase3/wave15-fresh/scores/systems.csv` (`C3` PASS) |
+| **CLEAN Single BEATs `B6_adabeam_k5`** (3 fresh seeds `2070–72`) | **yes** | 1 | 96.80 / 92.71 | **94.75** | 97.86 / 94.06 | **95.96** | **94.82 / 96.14** | 99.00 (0.281 of X1f) | 90.91 M | `phase3/wave15-fresh/scores/systems.csv` (`C2` PASS) |
+| **CLEAN `W15_2net`** (1 fresh FS + 1 fresh BEATs, 12 fresh pairs) | **yes** | **2** | 98.08 / 94.76 | **96.42** | 98.09 / 94.77 | **96.43** | **96.44 / 96.45** | **112.51 C** (0.320 of X1f) | 92.29 M **C** | `phase3/wave15-fresh/scores/systems.csv` (`C5` PASS) |
+| **CLEAN `VS_lite6`** (6 fresh `FS_LDN` + 1 fresh B, 3-seed mean) | **yes** | 7 | 98.13 / 94.75 | **96.44** | 98.32 / 95.37 | **96.85** *(valve 97.39)* | **96.38 / 96.70** | **126.35 C** (0.359 of X1f) | 102.34 M **C** | `phase3/wave15-fresh/scores/systems.csv` (`C5` PASS) |
+| **CLEAN `W15_full6`** (6 fresh `COMB` + 3 fresh B, `α=0.35`) | **yes** | 9 | 98.37 / 95.35 | **96.86** | 98.36 / 95.27 | **96.81** | **96.83 / 96.75** | 379.04 **C** (1.078 of X1f) | 284.15 M **C** | `phase3/wave15-fresh/scores/systems.csv` (`C4` PASS) |
+| **CLEAN `VS_full6`** (6 fresh `FS_LDN` + 3 fresh B, `α=0.65`) | **yes** | 9 | 98.18 / 94.87 | **96.53** | 98.38 / 95.47 | **96.92** *(valve 97.44)* | **96.46 / 96.77** | 324.35 **C** (0.922 of X1f) | 284.15 M **C** | `phase3/wave15-fresh/scores/systems.csv` (`C5` PASS) |
 
 **Reading the table.**
 - One from-scratch network under the C1ᵀ score beats the paper's eval Amean by +1.15 **C** at the
@@ -75,6 +82,9 @@ These are copied from `synthesis/final/PUBLISHED.md`, which was checked against 
 | **ours: `X1f_v2`, per-ID** (`backend-v2` D3 descriptive, post hoc) | yes | *96.39* | *96.12* | 1 build of 15 nets |
 | **ours: `W15_2net`, per-ID** (`wave15-fusion` 2-net diag., 0.32× `X1f`, post hoc) | yes | *96.33* | ***96.44*** | 24 seed pairs (2 nets) |
 | **ours: `W15_full` / `W15_lite`, per-ID** (`wave15-fusion` D1/D2, post hoc) | yes | **96.73 / 96.75** | **96.77 / 96.78** | 1 build (15 / 13 nets) |
+| **ours (CLEAN): `COMB_single` / `COMB_ens6`, per-ID** (`wave15-fresh`, 0 pretraining) | **no** | **95.51 / 96.39** | **95.26 / 95.86** | 4 seeds / 1 fresh 6-net build |
+| **ours (CLEAN): single BEATs `B6_adabeam_k5`, per-ID** (`wave15-fresh`) | yes | **94.82** | **96.14** | 3 fresh seeds (1 net) |
+| **ours (CLEAN): `W15_2net` / `VS_lite6` / `VS_full6`, per-ID** (`wave15-fresh`) | yes | **96.44 / 96.38 / 96.46** | **96.45 / 96.70 / 96.77** | 12 pairs (2n) / 3s (7n) / 1 build (9n) |
 
 **Where we stand.**
 - **From scratch.** Our single net and our ensemble were already above every published from-scratch
@@ -103,6 +113,16 @@ These are copied from `synthesis/final/PUBLISHED.md`, which was checked against 
   per-ID** (`96.87 / 96.74` with 1 BEATs net at **`153.73` GFLOPs = `0.44× X1f`**) with **zero `valve`
   regression** (`97.06` / `96.77` vs `GS12f 96.65`, 6/6 machines above `X1f`), while ultra-lite 2-net
   `W15_2net` (`112.51` GFLOPs = `0.32× X1f`) hits **96.41 pooled / 96.44 per-ID**.
+- **Clean non-post-hoc fresh-seed confirmation (`phase3/wave15-fresh`, 2026-12-23 — ALL 5 PASS).**
+  Training **9 brand-new seeds (`2070+`)** (`4 nogain + 2 spec + 3 bt_arc`, 0 crashes) and scoring eval
+  **once** under 100% frozen rules replicated every Wave-1 and Wave-1.5 gain with **zero post-hoc
+  inflation**: clean single from-scratch **`COMB_single` `95.26 / 95.26`** (`+0.89 [+0.69, +1.09]`, 4/4
+  seeds), clean 6-net from-scratch **`COMB_ens6` `96.02 / 95.86`** (`+1.07 [+0.81, +1.32]`), clean single
+  BEATs **`B6_adabeam_k5` `95.96 pooled / 96.14 per-ID`** (`+3.88 [+3.45, +4.29]`, 3/3 seeds `96.11–96.19`
+  per-ID — within 0.06 pts of AdaBEAM `96.2 ± 0.2` from 1 net!), clean 2-net **`W15_2net` `96.43 / 96.45`**
+  (`0.32× X1f`), clean **`W15_full6` `96.81 / 96.75`** (`+1.42 [+1.14, +1.69]` vs `X1f6`), clean
+  **`VS_lite6` `96.85 / 96.70`** (3-seed mean at **`0.36× X1f`**, `valve 97.39`), and clean
+  **`VS_full6` `96.92 / 96.77`** (`+1.53 [+1.30, +1.76]` vs `X1f6`, **`valve 97.44`**, `6/6` types ≥ `X1f6`).
 
 ## The MoE question (phase 3)
 
@@ -173,8 +193,11 @@ where it helps.
   - X1f's recipe was fixed on dev before its fresh from-scratch members were scored (E7 in
     `synthesis/ensemble-g8`). Its 3 BEATs networks, though, are the ones from `ablation/beats`, whose
     eval scores were seen before X1f existed. Only the from-scratch part of X1f is fresh.
-  - Clean confirmation of `COMB_single`, `COMB_ens`, `B6_adabeam_k5`, and `X1f-lite` requires newly
-    trained fresh seeds.
+  - **Resolved by `phase3/wave15-fresh` (2026-12-23):** all five core Wave-1 and Wave-1.5 rules
+    (`COMB_single`, `COMB_ens`, `B6_adabeam_k5`, `W15_full/lite`, `VS_full/lite`, and `W15_2net`)
+    have now been cleanly confirmed (`C1`–`C5` all PASS) on 9 brand-new fresh seeds (`2070+`) trained
+    under frozen rules and scored on eval once (zero post-hoc inflation). Only `X1f-lite` (under old
+    `zK'`) and the 12-net exact size of `COMB_ens` remain post hoc.
   - **`COMB_ens` valve trade-off:** while `COMB_ens` gains `+0.93` overall and `+4.36` on eval
     `ToyConveyor`, it loses `−1.67 [−2.54, −0.83]` pooled (`−0.66` per-ID) on eval `valve` due to
     `ENS2_c1t` + `CAL1_logce` + `RAW_mel_maha`. Pure `Ratio-LDN` (`GEO2_ldn_ratio`) alone improves all
