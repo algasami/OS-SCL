@@ -45,14 +45,22 @@ Findings that **failed** and are not revisited: PerMix loss, time-pooled `linear
 spectrum branch as a single model, trunk soup, distillation, max-pooled/sub-band kNN,
 patch kNN, `match` TTA, margin warm-up on the full model.
 
-## Studies
+## Studies (by Wave)
+
+### Wave 2A — Dev-Only Selection on Phase-1 Member Pool (`2026-11-09`)
 
 | study | question | compute | branch / worktree |
 |---|---|---|---|
-| `single-final/` | Does C1 + TTA (C1ᵀ) beat C1 for one `ao_nogain` network? | CPU (existing dumps) | `synthesis/single-final` / `../OS-SCL-syn-single` |
-| `grand-ensemble/` | Which ensemble of the existing pool is best, picked on dev only? With and without BEATs. | CPU (existing dumps) | `synthesis/grand-ensemble` / `../OS-SCL-syn-ens` |
-| `fresh-confirm/` | Do the frozen final rules hold on seeds trained now (2060+), never seen under any rule? | GPU (training) | `synthesis/fresh-confirm` / `../OS-SCL-syn-fresh` |
-| `final/` | The final systems, one table, one script, figures, independent review. | CPU | `synthesis/base` |
+| [`single-final/`](single-final/README.md) | Does `C1` + small TTA (`C1ᵀ`) beat `C1` for one `ao_nogain` network? **Done 2026-11-09: yes on dev (`+0.10`); unresolved on eval (`+0.014`).** | CPU (existing dumps) | `synthesis/single-final` / `../OS-SCL-syn-single` |
+| [`grand-ensemble/`](grand-ensemble/README.md) | Which ensemble of the existing pool is best, picked on dev only? With and without BEATs. **Done 2026-11-09: selected `GS12` and `X1` (`GS12 + 1.5·ΣzK′[B3]`).** | CPU (existing dumps) | `synthesis/grand-ensemble` / `../OS-SCL-syn-ens` |
+
+### Wave 2B — Fresh-Seed Confirmation & Phase-2 Closure (`2026-11-09` – `2026-11-12`)
+
+| study | question | compute | branch / worktree |
+|---|---|---|---|
+| [`fresh-confirm/`](fresh-confirm/README.md) | Do the frozen final rules hold on brand-new seeds (`2060–63`: 4 `ao_nogain` + 4 `sb_spec`)? **Done 2026-11-11: yes (`C1ᵀ` `94.23` eval; `X1` `95.42` eval).** | GPU (training) | `synthesis/fresh-confirm` / `../OS-SCL-syn-fresh` |
+| [`ensemble-g8/`](ensemble-g8/README.md) | Follow-up (+4 fresh `ao_nogain` seeds `2064–67`) to match `GS12` size on fresh seeds (`GS12f` vs `G8f` vs `X1f`). **Done 2026-11-12: `C1ᵀ` `94.37`, `GS12f` `95.03`, `G8f` `95.00`, `X1f` `95.51`.** | GPU (training) + CPU | `synthesis/ensemble-g8` / `../OS-SCL-syn-fresh` |
+| [`final/`](final/README.md) | Final Phase-2 systems, consolidated tables, literature comparison (`PUBLISHED.md`), figures, and independent review. **Done 2026-11-11 (`[g8]` annotated 2026-11-12).** | CPU | `synthesis/base` |
 
 ## Rules of this phase (not optional)
 
