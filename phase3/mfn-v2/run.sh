@@ -137,48 +137,47 @@ smoke)
     OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 "$PY" "$S/score.py" smoke
     ;;
 train)
-    echo "=== phase3/mfn-v2 train start ($(date)) ==="
-    # Balanced 3-GPU schedule (PCIe order 0 x16, 2 x4, 1 x1; 1 job per GPU):
-    # Each arm runs its 3 seeds in parallel (M1 finishes ~13h, M2 ~26h, M3 ~40h).
+    echo "=== phase3/mfn-v2 train start (2-GPU fairness cap: GPUs 0 & 2 only; GPU 1 left free) ($(date)) ==="
+    # Balanced 2-GPU schedule (GPUs 0 x16 and 2 x4; GPU 1 left free for lab fairness):
+    # Resumable: train_one.sh skips any run with check_points/<run>/done.
     (
         train_one_arm 0 m1 2070 &&
         train_one_arm 0 m2 2070 &&
-        train_one_arm 0 m3 2070
+        train_one_arm 0 m3 2070 &&
+        train_one_arm 0 m2 2072
     ) > "$S/results/worker_gpu0.log" 2>&1 & p0=$!
     (
         train_one_arm 2 m1 2071 &&
         train_one_arm 2 m2 2071 &&
-        train_one_arm 2 m3 2071
+        train_one_arm 2 m3 2071 &&
+        train_one_arm 2 m1 2072 &&
+        train_one_arm 2 m3 2072
     ) > "$S/results/worker_gpu2.log" 2>&1 & p2=$!
-    (
-        train_one_arm 1 m1 2072 &&
-        train_one_arm 1 m2 2072 &&
-        train_one_arm 1 m3 2072
-    ) > "$S/results/worker_gpu1.log" 2>&1 & p1=$!
     rc=0
-    for p in $p0 $p2 $p1; do wait "$p" || rc=1; done
+    for p in $p0 $p2; do wait "$p" || rc=1; done
     [ "$rc" = 0 ] && echo "=== phase3/mfn-v2 train ALL DONE ($(date)) ===" || echo "=== phase3/mfn-v2 train FAILED ==="
     exit "$rc"
     ;;
 train_m4)
-    echo "=== phase3/mfn-v2 optional M4 train start ($(date)) ==="
-    ( train_one_arm 0 m4 2070 ) > "$S/results/worker_m4_gpu0.log" 2>&1 & p0=$!
+    echo "=== phase3/mfn-v2 optional M4 train start (2-GPU cap: GPUs 0 & 2) ($(date)) ==="
+    (
+        train_one_arm 0 m4 2070 &&
+        train_one_arm 0 m4 2072
+    ) > "$S/results/worker_m4_gpu0.log" 2>&1 & p0=$!
     ( train_one_arm 2 m4 2071 ) > "$S/results/worker_m4_gpu2.log" 2>&1 & p2=$!
-    ( train_one_arm 1 m4 2072 ) > "$S/results/worker_m4_gpu1.log" 2>&1 & p1=$!
     rc=0
-    for p in $p0 $p2 $p1; do wait "$p" || rc=1; done
+    for p in $p0 $p2; do wait "$p" || rc=1; done
     [ "$rc" = 0 ] && echo "=== phase3/mfn-v2 M4 ALL DONE ($(date)) ===" || echo "=== phase3/mfn-v2 M4 FAILED ==="
     exit "$rc"
     ;;
 status)  show_status ;;
 records) archive_records ;;
 extract)
-    # 1 job per GPU: longest split (train) on GPU 0 (PCIe x16), dev on GPU 2, eval on GPU 1
+    # 2-GPU cap (GPUs 0 & 2 only; GPU 1 left free): train on GPU 0 (x16), dev then eval on GPU 2
     ( extract_split 0 train ) & p0=$!
-    ( extract_split 2 dev   ) & p2=$!
-    ( extract_split 1 eval  ) & p1=$!
+    ( extract_split 2 dev && extract_split 2 eval ) & p2=$!
     rc=0
-    for p in $p0 $p2 $p1; do wait "$p" || rc=1; done
+    for p in $p0 $p2; do wait "$p" || rc=1; done
     [ "$rc" = 0 ] && echo "=== extract ALL DONE ($(date)) ===" || echo "=== extract FAILED ==="
     exit "$rc"
     ;;
