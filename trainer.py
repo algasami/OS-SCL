@@ -58,6 +58,9 @@ class Trainer:
         self.state_snapshots = {int(e) for e in str(snaps).split(',') if e.strip()}
         # --state_every N: overwrite state_last.pth every N epochs, for --crash_resume
         self.state_every = int(cfg.get('state_every') or 0)
+        # --save_final 1 (phase3/mfn-v2b): save final-epoch EMA weights to model.pth
+        # (and min_val_loss to model_best.pth) to avoid fast-EMA early-save traps.
+        self.save_final = bool(cfg.get('save_final'))
 
         # distillation (ablation/distill): frozen teachers score the same mixed batch
         self.teachers = list(teachers)
@@ -203,9 +206,11 @@ class Trainer:
             avg_accuracy = sum_accuracy / num_steps
 
             valid_loss, valid_accuracy = self.valid(valid_loader)
-            saved = min_val_loss > valid_loss
-            if min_val_loss > valid_loss:
+            is_best = min_val_loss > valid_loss
+            is_final = (epoch + 1 == self.epochs)
+            if is_best:
                 min_val_loss = valid_loss
+            if is_best or (self.save_final and is_final):
                 lr = self.scheduler.get_last_lr()[0]
                 print(
                     f'lr: {lr:.7f} | EPOCH: {epoch} | Train_loss: {avg_loss:.5f} | Train_accuracy: {avg_accuracy:.5f} | Valid_loss: {valid_loss:.5f} | Valid_accuracy: {valid_accuracy:.5f}'
@@ -214,7 +219,19 @@ class Trainer:
                        if self.m_warmup else '')
                     + (f' | L_per: {sum_per / num_steps:.5f} | L_dom: {sum_dom / num_steps:.5f}'
                        f' | lam: {sum_lam / num_steps:.4f}' if self.permix else ''))
-                torch.save(self.ema_net.state_dict(), self.model_path)
+            if self.save_final:
+                if is_best:
+                    best_path = os.path.join(os.path.dirname(self.model_path), 'model_best.pth')
+                    torch.save(self.ema_net.state_dict(), best_path + '.tmp')
+                    os.replace(best_path + '.tmp', best_path)
+                if is_final:
+                    torch.save(self.ema_net.state_dict(), self.model_path + '.tmp')
+                    os.replace(self.model_path + '.tmp', self.model_path)
+                saved = is_final
+            else:
+                if is_best:
+                    torch.save(self.ema_net.state_dict(), self.model_path)
+                saved = is_best
             if self.probe_every and ((epoch + 1) % self.probe_every == 0 or epoch + 1 == self.epochs):
                 self.probe(epoch, valid_loss, saved)
             if epoch + 1 in self.state_snapshots:

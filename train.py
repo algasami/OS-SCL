@@ -113,6 +113,8 @@ def parse_arguments():
                         help='1 = SNR-relative noise [15,30] dB + small +/-0.5-1.5%% jitter + light SpecAugment (phase3/mfn-v2)')
     parser.add_argument('--arc_sub', type=int,
                         help='Number of ArcFace sub-centers per class (default 1; e.g. 16 for Sub-Cluster ArcFace)')
+    parser.add_argument('--save_final', type=int, choices=[0, 1],
+                        help='1 = save final-epoch EMA weights to model.pth (and min_val_loss to model_best.pth), avoiding early-save traps (phase3/mfn-v2b)')
 
     return parser.parse_args()
 
