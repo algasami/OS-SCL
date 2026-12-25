@@ -1,0 +1,22 @@
+{
+    "m": 0.4,
+    "gpu_num": 0,
+    "epoch": 300,
+    "batch_size": 64,
+    "fussion": 1,
+    "ht": "basic",
+    "desc": "mfnv2_m1_s2070",
+    "seed": 2070,
+    "num_workers": 8,
+    "amp": "fp16",
+    "cudnn_bench": 1,
+    "lean": 1,
+    "cache_dir": "data/cache",
+    "probe_every": 5,
+    "wave_aug": 1,
+    "wave_aug_ops": "noise,shift",
+    "state_every": 10,
+    "ema_fix": 1,
+    "mixup_wavmel": 1,
+    "model_name": "SCLTFSTgramMFN_mfnv2_m1_s2070"
+}

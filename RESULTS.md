@@ -180,6 +180,7 @@ where it helps.
 | `phase3/beats-router`, `phase3/id-gate` | MoE-style routing and gating of BEATs | see the table above |
 | `phase3/beats-band` | AdaBEAM-style pooled and per-band token kNN for the BEATs members | X1f +0.02 dev (stop rule); single BEATs +0.42 dev |
 | `phase3/beats-clean` | Gentler BEATs fine-tune (`backbone_lr 1e-5`, head `1e-4`, 2k steps) | D1/D2 fail: rescues `R0` (+12.1 eval → 89.54), but single `zK'` −0.47 (91.79) and `X1f_clean` −0.20 [−0.31, −0.09] vs `X1f` |
+| `phase3/mfn-v2` | From-scratch training bugfixes (`--ema_fix`, `--mixup_wavmel`), `--aug_v2`, and `--arc_sub 16 --ht wide` (fresh seeds `2070–72`) | **Stage A `stop = true` (dev only; eval not scored):** (1) `--mixup_fold 1` causes neural collapse (unfolded `lam` is load-bearing Noise-SCL); (2) `--ema_fix 1` + `min_val_loss` triggers an ep `64–74` early-save trap (`M1` 2/3 seeds lost `−2.98` R0; lone late-saved `M1_s2072` ep 232 hit **96.13** dev `COMB_single`, **+0.50** vs `B0_s2072`, and ep-299 `M1` `R0` = 93.68, +0.40); (3) `--aug_v2` hurts dev `ToyConveyor` (−2.07 at ep 299); (4) `sub=16` lifts `ToyConveyor` (+0.88) & `valve` (+0.77) but hurts `pump` (−2.26). Follow-up `mfn-v2b` needed for late-epoch EMA saving |
 
 ## Caveats
 

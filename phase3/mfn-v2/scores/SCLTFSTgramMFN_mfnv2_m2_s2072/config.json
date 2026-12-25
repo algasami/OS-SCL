@@ -1,0 +1,21 @@
+{
+    "m": 0.4,
+    "gpu_num": 0,
+    "epoch": 300,
+    "batch_size": 64,
+    "fussion": 1,
+    "ht": "basic",
+    "desc": "mfnv2_m2_s2072",
+    "seed": 2072,
+    "num_workers": 8,
+    "amp": "fp16",
+    "cudnn_bench": 1,
+    "lean": 1,
+    "cache_dir": "data/cache",
+    "probe_every": 5,
+    "state_every": 10,
+    "ema_fix": 1,
+    "mixup_wavmel": 1,
+    "aug_v2": 1,
+    "model_name": "SCLTFSTgramMFN_mfnv2_m2_s2072"
+}

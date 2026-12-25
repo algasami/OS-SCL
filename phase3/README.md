@@ -66,11 +66,15 @@ Directories remain flat (`phase3/<study>/`) to preserve script, score-lookup (`a
 
 ---
 
-### Wave 2 — Breaking the From-Scratch Training Ceiling (Next / Planned)
+### Wave 2 — Breaking the From-Scratch Training Ceiling (`2026-12-23` – active)
 
-*Theme: Fix the 4 verified bugs in the from-scratch training pipeline (`WeightEMA` BN decay + no warmup, RMS-unscaled `wave_aug` noise, unfolded `mixup` `lam` + dB-space Mel mixing, destructive `±3–8%` circular shift on `ToyCar id_05`), upgrade the objective (`ArcMarginProduct(sub=16)`), replace redundant 60%-compute `TFgram` / fix `SpecNet`, and explore genuinely orthogonal from-scratch families.*
+*Theme: Fix verified bugs in the from-scratch training pipeline (`WeightEMA` BN decay + warmup, dB-space Mel mixing, augmentation), upgrade the objective (`ArcMarginProduct(sub=16)` + BNNeck `WideHead`), replace redundant 60%-compute `TFgram` / fix `SpecNet`, and explore genuinely orthogonal from-scratch families.*
 
-*(Planned studies: `mfn-v2/`, `frontend-v2/`, orthogonal from-scratch expert.)*
+| study | question & verdict | compute | branch / worktree |
+|---|---|---|---|
+| [`mfn-v2/`](mfn-v2/README.md) | Fix `WeightEMA` BN decay + warmup (`--ema_fix`), GPU waveform Log-Mel mixup (`--mixup_wavmel`), `--aug_v2`, and Sub-Cluster ArcFace `sub=16` + BNNeck (`--ht wide`) on 9 fresh seeds (`2070–72`)? **Done 2026-12-25: Stage A `stop = true` (`best_arm = B0`, eval NOT scored); two mechanistic bugs diagnosed.** (1) Pre-launch 20-ep isolation proved folding `mixup` `lam` (`--mixup_fold`) causes neural collapse (`ToyConveyor −13.5`) — unfolded `lam` is load-bearing Noise-SCL regularization. (2) Under `--ema_fix 1` (`alpha=0.9995`), `argmin valid_loss` hit an **early-save trap at ep `64–74`** on 2/3 `M1` seeds (`−2.98` R0 lost) and 3/3 `M2` seeds (`−2.39` lost), whereas the lone late-saved `M1_s2072` (ep 232) hit **`96.13` dev `COMB_single` (`+0.50` over `B0_s2072`)** and ep-299 `M1` averaged `93.68` dev `R0` (`+0.40` over `B0`, 5/6 types up, `pump −3.38`). `M2` (`--aug_v2`) also genuinely hurt `ToyConveyor` at ep 299 (`−2.07`); `M3` (`sub=16`) lifted `C1ᵀ+LDN` (`+0.11 / +0.19` pID) and `ToyConveyor` (`+0.88/+1.00`) but hurt `pump` (`−2.26`). Motivates clean late-checkpoint follow-up `mfn-v2b/`. | 9 × 300-ep runs on GPUs `0` & `2` (0 crashes) + extract + CPU | `main` |
+
+*(Next Wave-2 studies: `mfn-v2b/` late-epoch EMA checkpointing, `frontend-v2/`, orthogonal from-scratch expert.)*
 
 ---
 
