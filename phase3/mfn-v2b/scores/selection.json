@@ -1,0 +1,39 @@
+{
+  "arms_evaluated": [
+    "B0",
+    "M1_final",
+    "M1_slowema"
+  ],
+  "baseline_b0_max_diff": 4.590901755818777e-05,
+  "best_arm": "M1_slowema",
+  "best_arm_dev_COMB_single": {
+    "AUC": 97.965727631131,
+    "AUC_perID": 97.97106588930922,
+    "Amean": 96.05895296841366,
+    "Amean_perID": 96.07869629531687,
+    "mAUC": 95.96061750896335,
+    "pAUC": 94.15217830569632,
+    "pAUC_perID": 94.1863267013245
+  },
+  "best_arm_dev_d_COMB_single": 0.5806801076140573,
+  "best_arm_dev_d_COMB_single_perID": 0.5807369027635616,
+  "best_arm_dev_d_FS_LDN3": 0.4506076011073361,
+  "best_arm_dev_d_FS_LDN3_perID": 0.49872996173735373,
+  "eligible_arms": [
+    "B0",
+    "M1_final",
+    "M1_slowema"
+  ],
+  "note": "Computed on dev only. Commit selection.json and dev_*.csv cleanly before `score.py eval`.",
+  "sha256": {
+    "dev_arms.csv": "72420067b43ea92ae1b7698a62ea45fecb0a65f62f3cc742887ec7cd4da8c66e",
+    "dev_machines.csv": "8638a2937fcff5c0e8a1de898fa226cf8be3a4cac9d21a03b4d3da916b259d12",
+    "dev_seeds.csv": "7cab0efab1719f7b14eaca43066dc9d11cf91a89a0741faea9ad905c061d3e3e"
+  },
+  "stage": "dev",
+  "stop": false,
+  "unlock": {
+    "ldn3": true,
+    "single": true
+  }
+}
