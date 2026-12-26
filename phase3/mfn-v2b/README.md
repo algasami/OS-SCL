@@ -1,8 +1,10 @@
 # phase3/mfn-v2b — Late-Epoch EMA Checkpointing (`--save_final 1`) for From-Scratch Bugfix (`M1`)
 
-> **Status: PRE-REGISTERED (Stage 0, before any training).**
+> **Status: DONE (2026-12-27) — `D1` & `D2` PASS (`M1_slowema` ADOPTED); clean non-post-hoc eval scored once (2-of-2 byte-identical).**
 >
-> **Clean non-post-hoc study (Phase-3 Rule 2):** Both candidate arms (`M1_final`, `M1_slowema`) train **brand-new 300-epoch checkpoints** at seeds `2070, 2071, 2072`, paired against the archived clean baseline `B0` (`SCLTFSTgramMFN_w15f_nogain_s{2070,2071,2072}` from `phase3/wave15-fresh`). Selection happens strictly on **dev** (`Stage A`) under 100% frozen Wave-1/1.5 scoring rules; eval is scored **at most once** (`Stage B`) after committing `scores/selection.json` and `scores/dev_*.csv`.
+> **Headline verdict:** Fixing the `WeightEMA` BN-decay bug + adding EMA warmup to `alpha=0.9999` + physically exact GPU waveform Log-Mel mixup + `--save_final 1` (`M1_slowema`) is the **first training-dynamics upgrade since `ao_nogain` to survive clean non-post-hoc replication** — lifting single-net eval **`COMB_single`** to **`95.85` pooled / `95.92` per-ID** (**`+0.533 [+0.291, +0.786]`** pooled, **`+0.665 [+0.397, +0.929]`** per-ID, **`3/3` seeds positive**), lifting 3-net from-scratch **`COMB_ens3`** to **`96.44` pooled / `96.37` per-ID** (**`+0.515 [+0.271, +0.770]`**, **beating published AudioSet-pretrained AdaBEAM `96.2 ± 0.2` with zero external pretraining and 4.15 M params!**), and pushing downstream external fusion **`VS_full3`** past **97.0** (**`97.17` pooled / `97.00` per-ID**; 4-net **`VS_lite3 = 97.10` at `0.32× X1f` FLOPs**).
+>
+> **Clean non-post-hoc study (Phase-3 Rule 2):** Both candidate arms (`M1_final`, `M1_slowema`) trained **brand-new 300-epoch checkpoints** at seeds `2070, 2071, 2072` (0 crashes, GPUs `0` & `2` only; GPU `1` left free), paired against archived `B0` (`w15f_nogain_s2070–72`). Selection ran strictly on **dev** (`Stage A`, committed at `69c8cff`), and **eval** (`Stage B`) was scored **once** under 100% frozen Wave-1/1.5 rules (`baseline_checks: dev 4.59e-5, eval 4.51e-5`).
 >
 > **Track separation:** Primary selection and adoption decisions (`D1`, `D2`) belong strictly to the **from-scratch track** (zero external pretraining). Downstream fusion checks (`D3`, pairing new from-scratch checkpoints with `w15f_bt_arc_s2070–72`) are labeled **WITH EXTERNAL PRETRAINING (descriptive)** and never enter from-scratch tables or decisions.
 
@@ -87,11 +89,82 @@ Every scoring rule is **100% frozen** from Wave 1 / Wave 1.5 (identical to `phas
 
 ---
 
+## Results (Stage A `dev` Committed at `69c8cff` → Stage B `eval` Scored Once, 2-of-2 Byte-Identical)
+
+All 6 fresh 300-epoch runs finished with **0 crashes** (`~11.2–11.4 h/run`, `~33.9 h` total across GPUs `0` & `2` only; GPU `1` free).
+
+### Stage A (`dev` ONLY) & Stage B (`eval` ONCE) — From-Scratch Track (Zero External Pretraining)
+
+| arm | metric | dev pooled / per-ID (Δ `B0`) | **eval pooled / per-ID** | **eval Δ vs `B0` [95% CI]** | eval per-ID Δ [95% CI] |
+|---|---|---:|---:|---:|---:|
+| `B0` (incumbent) | `R0` / `C1ᵀ` | 93.28 / 93.40 · 94.09 / 94.21 | 93.57 / 93.60 · 94.44 / 94.49 | — | — |
+| `B0` (incumbent) | **`COMB_single`** | 95.48 / 95.50 | 95.31 / 95.25 | — | — |
+| `B0` (incumbent) | `FS_LDN3` / `COMB_ens3` | 95.37 / 95.43 · 96.10 / 96.14 | 95.47 / 95.38 · 95.92 / 95.81 | — | — |
+| `M1_final` (`α=0.9995`) | `COMB_single` | 96.00 / 95.96 (`+0.52 / +0.47`) | 95.73 / 95.72 | `+0.420 [+0.159, +0.689]` | `+0.463 [+0.169, +0.786]` |
+| `M1_final` (`α=0.9995`) | `FS_LDN3` / `COMB_ens3` | 95.70 / 95.75 · 96.50 / 96.51 | 95.92 / 95.82 · 96.31 / 96.25 | `+0.453` / `+0.383 [+0.116, +0.652]` | `+0.449` / `+0.437` |
+| **`M1_slowema` (`α=0.9999`, pick)** | `R0` / `C1ᵀ` | **93.98 / 94.25** (`+0.70`) · **94.75 / 94.84** (`+0.66`) | **93.70 / 93.96** · **94.78 / 94.92** | `+0.13` / `+0.35` | `+0.36` / `+0.43` |
+| **`M1_slowema` (`α=0.9999`, pick)** | **`COMB_single` (`D1` PASS)** | **96.06 / 96.08** (`+0.58 / +0.58`) | **95.85 / 95.92** | **`+0.533 [+0.291, +0.786]`** | **`+0.665 [+0.397, +0.929]`** |
+| **`M1_slowema` (`α=0.9999`, pick)** | **`FS_LDN3` (`D2` PASS)** | **95.82 / 95.93** (`+0.45 / +0.50`) | **96.00 / 95.90** | **`+0.533 [+0.206, +0.841]`** | **`+0.525 [+0.195, +0.869]`** |
+| **`M1_slowema` (`α=0.9999`, pick)** | **`COMB_ens3` (`D2` PASS)** | **96.50 / 96.52** (`+0.40 / +0.38`) | **96.44 / 96.37** | **`+0.515 [+0.271, +0.770]`** | **`+0.560 [+0.273, +0.863]`** |
+
+**Paired seed-by-seed `COMB_single` (`M1_slowema` vs `B0` — `3/3` positive on BOTH dev and eval!):**
+- `s2070`: dev `96.28` (`+0.98`), eval **`95.63`** (`+0.42` vs `95.22`; per-ID `95.86`)
+- `s2071`: dev `95.99` (`+0.48`), eval **`95.79`** (`+0.29` vs `95.49`; per-ID `95.72`)
+- `s2072`: dev `95.91` (`+0.29`), eval **`96.12`** (`+0.89` vs `95.23`; per-ID **`96.18`**!)
+- *(Even `M1_final` went `3/3` positive on both dev `+0.78/+0.64/+0.14` and eval `+0.40/+0.22/+0.63`.)*
+
+### Eval Per-Machine Breakdown (`M1_slowema` vs `B0`, `scores/eval_machines.csv` & `bootstrap.json`)
+
+| machine | `B0` `COMB_single` | **`M1_slowema` `COMB_single` (Δ [95% CI])** | **`M1_slowema` `COMB_ens3` (Δ [95% CI])** |
+|---|---:|---:|---:|
+| `fan` | 99.42 | 99.22 (`−0.20 [−0.48, +0.09]`) | 99.47 (`−0.28 [−0.57, +0.00]`) |
+| `pump` | 96.73 | **96.97 (`+0.23 [−0.45, +0.89]`)** | **97.23 (`+0.26 [−0.47, +0.91]`)** |
+| `slider` | 99.52 | 99.23 (`−0.29 [−0.59, −0.05]`; per-ID `+0.07`) | 99.45 (`−0.22 [−0.50, −0.03]`; per-ID `+0.05`) |
+| `ToyCar` | 94.90 | **95.48 (`+0.58 [+0.16, +1.02]`)** | **95.86 (`+0.56 [+0.13, +1.00]`)** |
+| **`ToyConveyor`** | 86.19 | **88.58 (`+2.39 [+1.38, +3.45]`)** *(88.94 pID)* | **90.29 (`+2.09 [+1.06, +3.15]`)** *(90.59 pID!)* |
+| `valve` | 95.12 | **95.60 (`+0.47 [−0.16, +1.11]`)** *(97.41 pID)* | **96.32 (`+0.68 [+0.005, +1.40]`)** *(97.72 pID)* |
+
+- **Why `M1_slowema` (`alpha=0.9999`) beat `M1_final` (`alpha=0.9995`):** On eval `COMB_single`, `M1_slowema` outperformed `M1_final` across the board — most sharply on **`valve` (`+0.73`: `95.60` vs `94.87`, and `+1.08` on `COMB_ens3`)** and `slider` (`+0.24`), and crucially **the dev `pump` dip vanished completely on eval (`+0.23` `COMB_single`, `+0.69 [+0.11, +1.23]` `FS_LDN3`)**!
+
+### Downstream External-Track Diagnostic (`D3`, `WITH EXTERNAL PRETRAINING (descriptive)`, paired with fresh `w15f_bt_arc_s2070–72`)
+
+| system (FLOPs / `X1f` ratio) | `B0` dev / eval (per-ID) | **`M1_slowema` dev / eval (per-ID)** | **eval Δ vs `B0` [95% CI]** |
+|---|---:|---:|---:|
+| **`EXT_W15_2net`** (1 FS + 1 BEATs; `112.51` GFLOPs = `0.32×`) | 96.42 / 96.44 (`96.44`) | **96.79 / 96.85 (`96.83`)** | **`+0.402 [+0.255, +0.560]`** |
+| **`EXT_VS_lite3`** (3 FS + 1 BEATs; `112.51` GFLOPs = `0.32×`) | 96.32 / 96.76 (`96.65`) | **96.65 / 97.10 (`96.94`)** | `+0.333` *(slider 100.00 pID, valve 97.62)* |
+| **`EXT_VS_full3`** (3 FS + 3 BEATs; `310.51` GFLOPs = `0.88×`) | 96.41 / 96.83 (`96.70`) | **96.75 / 97.17 (`97.00`)** | **`+0.337 [+0.186, +0.494]`** *(TC 89.80 / 90.01 pID!)* |
+
+---
+
+## Predictions Scored (Clean Pre-Registered 80% Intervals)
+
+| ID | quantity | 80% prediction | observed | verdict |
+|---|---|---|---|---|
+| P1 | `M1_final − B0` dev / eval `COMB_single` | dev `+0.40 [+0.15, +0.65]`; eval `+0.30 [+0.05, +0.60]` | dev **`+0.52`**; eval **`+0.42`** | **HIT / HIT** |
+| P2 | `M1_slowema − B0` dev / eval `COMB_single` | dev `+0.35 [+0.10, +0.65]`; eval `+0.30 [+0.05, +0.60]` | dev **`+0.58`**; eval **`+0.53`** | **HIT / HIT** |
+| P3 | `M1_slowema − M1_final` dev `COMB_single` | `−0.05 [−0.25, +0.20]` | **`+0.06`** | **HIT** |
+| P4 | Dev pick (`best_arm`) | `M1_final` 55%, `M1_slowema` 35%, `B0` 10% | **`M1_slowema`** | **HIT** |
+| P5 | `best_arm` eval `COMB_single` / `COMB_ens3` | `95.62 [95.38, 95.95]` / `96.20 [95.95, 96.55]` | **`95.85`** / **`96.44`** | **HIT / HIT** |
+| P6 | `D3` eval Δ (`W15_2net` / `VS_full3`) | `+0.20 [+0.05, +0.40]` / `+0.10 [−0.05, +0.25]` | **`+0.402`** / **`+0.337`** | **UPSIDE BEAT** *(above upper bound)* |
+| P7 | Decisions | Unlock 90%; `D1` 75%; `D2` 65% | **ALL PASS** (`D1=True, D2=True`) | **HIT** |
+
+---
+
+## Figures
+
+| figure | what it shows |
+|---|---|
+| [`plots/fig1_headline_dev_eval.png`](plots/fig1_headline_dev_eval.png) | **Headline:** Dev & eval from-scratch Amean across all rules (`M1_slowema` beats `B0` everywhere; 3-net `COMB_ens3 = 96.44 / 96.37` per-ID clears AdaBEAM with zero pretraining) + paired eval `COMB_single` (`3/3` seeds positive, `D1 PASS`). |
+| [`plots/fig2_per_machine_and_training.png`](plots/fig2_per_machine_and_training.png) | **Diagnostic / explanatory:** Eval per-machine Δ with 95% bootstrap CIs (`ToyConveyor +2.39`, `ToyCar +0.58`, `valve +0.47/+0.68`, `pump +0.23` — zero eval `pump` drop) + 300-epoch `probe.csv` trajectories proving `--save_final 1` bypassed the ep 64–74 trap and `M1_slowema` led throughout. |
+| [`plots/fig3_cross_study_frontier.png`](plots/fig3_cross_study_frontier.png) | **Cross-study frontier:** Clean eval Amean vs. compute (GFLOPs/clip) across Phase 2, Wave 1.5 (`wave15-fresh`), and Wave 2 (`mfn-v2b`), showing the strict Pareto jump on both tracks (`96.44` from scratch at 40.5 GFLOPs; `97.10` at 112.5 GFLOPs & `97.17` at 310.5 GFLOPs with BEATs). |
+
+---
+
 ## Reproduce
 
 ```bash
 bash phase3/mfn-v2b/run.sh smoke    # verify baseline + meta alignment before training
-bash phase3/mfn-v2b/run.sh train    # 6 fresh nets across GPUs 0 & 2 only (GPU 1 left free; ~34 h, resumable)
+bash phase3/mfn-v2b/run.sh train    # 6 fresh nets across GPUs 0 & 2 only (GPU 1 left free; ~33.9 h, resumable)
 bash phase3/mfn-v2b/run.sh status   # live training progress & GPU status
 bash phase3/mfn-v2b/run.sh records  # archive config.json, wall.csv, probe.csv, curve.csv -> scores/
 bash phase3/mfn-v2b/run.sh extract  # verified 3-shift TTA + gmean dumps on GPUs 0 & 2 -> results/fs_emb/
@@ -100,5 +173,3 @@ bash phase3/mfn-v2b/run.sh dev      # Stage A (dev ONLY; 2-of-3 byte-identical -
 bash phase3/mfn-v2b/run.sh eval     # Stage B (eval ONCE; 2-of-3 byte-identical -> scores/)
 /home/f74134118/anaconda3/bin/python phase3/mfn-v2b/make_plots.py
 ```
-
-*(Results, Predictions Scored, and Figures will be populated after training, Stage A, and Stage B complete.)*

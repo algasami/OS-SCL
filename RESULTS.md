@@ -45,6 +45,11 @@ the feature front end. Params count the modules that run. All of it comes from
 | **CLEAN `VS_lite6`** (6 fresh `FS_LDN` + 1 fresh B, 3-seed mean) | **yes** | 7 | 98.13 / 94.75 | **96.44** | 98.32 / 95.37 | **96.85** *(valve 97.39)* | **96.38 / 96.70** | **126.35 C** (0.359 of X1f) | 102.34 M **C** | `phase3/wave15-fresh/scores/systems.csv` (`C5` PASS) |
 | **CLEAN `W15_full6`** (6 fresh `COMB` + 3 fresh B, `α=0.35`) | **yes** | 9 | 98.37 / 95.35 | **96.86** | 98.36 / 95.27 | **96.81** | **96.83 / 96.75** | 379.04 **C** (1.078 of X1f) | 284.15 M **C** | `phase3/wave15-fresh/scores/systems.csv` (`C4` PASS) |
 | **CLEAN `VS_full6`** (6 fresh `FS_LDN` + 3 fresh B, `α=0.65`) | **yes** | 9 | 98.18 / 94.87 | **96.53** | 98.38 / 95.47 | **96.92** *(valve 97.44)* | **96.46 / 96.77** | 324.35 **C** (0.922 of X1f) | 284.15 M **C** | `phase3/wave15-fresh/scores/systems.csv` (`C5` PASS) |
+| **CLEAN `M1_slowema` `COMB_single`** (3 fresh seeds `2070–72`, Wave 2) | **no** | **1** | 97.97 / 94.15 | **96.06** | 97.87 / 93.83 | **95.85** | **96.08 / 95.92** | **13.51 C** (0.038 of X1f) | **1.38 M** | `phase3/mfn-v2b/scores/{dev,eval}_arms.csv` (`D1` PASS) |
+| **CLEAN `M1_slowema` `COMB_ens3`** (3 fresh nets, Wave 2) | **no** | **3** | 98.34 / 94.67 | **96.50** | 98.29 / 94.59 | **96.44** *(TC 90.29)* | **96.52 / 96.37** | **40.53 C** (0.115 of X1f) | **4.15 M C** | `phase3/mfn-v2b/scores/{dev,eval}_arms.csv` (`D2` PASS) |
+| *CLEAN `M1_slowema` `W15_2net`* (1 fresh FS + 1 fresh B, 9 pairs, desc.) | **yes** | **2** | 98.36 / 95.23 | *96.79* | 98.47 / 95.23 | ***96.85*** | *96.79 / **96.83*** | **112.51 C** (0.320 of X1f) | 92.29 M **C** | `phase3/mfn-v2b/scores/{dev,eval}_arms.csv` (`D3`) |
+| *CLEAN `M1_slowema` `VS_lite3`* (3 fresh FS + 1 fresh B, 3-seed, desc.) | **yes** | **4** | 98.28 / 95.03 | *96.65* | 98.57 / 95.62 | ***97.10*** *(valve 97.62)* | *96.59 / **96.94*** | **112.51 C** (0.320 of X1f) | 95.06 M **C** | `phase3/mfn-v2b/scores/{dev,eval}_arms.csv` (`D3`) |
+| *CLEAN `M1_slowema` `VS_full3`* (3 fresh FS + 3 fresh B, desc.) | **yes** | **6** | 98.34 / 95.16 | *96.75* | 98.63 / 95.71 | ***97.17*** *(TC 89.80)* | *96.66 / **97.00*** | **310.51 C** (0.883 of X1f) | 276.88 M **C** | `phase3/mfn-v2b/scores/{dev,eval}_arms.csv` (`D3`) |
 
 **Reading the table.**
 - One from-scratch network under the C1ᵀ score beats the paper's eval Amean by +1.15 **C** at the
@@ -85,6 +90,8 @@ These are copied from `synthesis/final/PUBLISHED.md`, which was checked against 
 | **ours (CLEAN): `COMB_single` / `COMB_ens6`, per-ID** (`wave15-fresh`, 0 pretraining) | **no** | **95.51 / 96.39** | **95.26 / 95.86** | 4 seeds / 1 fresh 6-net build |
 | **ours (CLEAN): single BEATs `B6_adabeam_k5`, per-ID** (`wave15-fresh`) | yes | **94.82** | **96.14** | 3 fresh seeds (1 net) |
 | **ours (CLEAN): `W15_2net` / `VS_lite6` / `VS_full6`, per-ID** (`wave15-fresh`) | yes | **96.44 / 96.38 / 96.46** | **96.45 / 96.70 / 96.77** | 12 pairs (2n) / 3s (7n) / 1 build (9n) |
+| **ours (CLEAN, Wave 2): `M1_slowema` `COMB_single` / `COMB_ens3`, per-ID** (`mfn-v2b`, 0 pretraining) | **no** | **96.08 / 96.52** | **95.92 / 96.37** | 3 fresh seeds (1n / 3n) |
+| **ours (CLEAN, Wave 2): `M1_slowema` `W15_2net` / `VS_lite3` / `VS_full3`, per-ID** (`mfn-v2b`, desc.) | yes | **96.79 / 96.59 / 96.66** | **96.83 / 96.94 / 97.00** | 9 pairs (2n) / 3s (4n) / 1 build (6n) |
 
 **Where we stand.**
 - **From scratch.** Our single net and our ensemble were already above every published from-scratch
@@ -123,6 +130,8 @@ These are copied from `synthesis/final/PUBLISHED.md`, which was checked against 
   (`0.32× X1f`), clean **`W15_full6` `96.81 / 96.75`** (`+1.42 [+1.14, +1.69]` vs `X1f6`), clean
   **`VS_lite6` `96.85 / 96.70`** (3-seed mean at **`0.36× X1f`**, `valve 97.39`), and clean
   **`VS_full6` `96.92 / 96.77`** (`+1.53 [+1.30, +1.76]` vs `X1f6`, **`valve 97.44`**, `6/6` types ≥ `X1f6`).
+- **Wave 2 — Breaking the from-scratch training ceiling (`phase3/mfn-v2b`, 2026-12-27 — `D1` & `D2` PASS, clean non-post-hoc).**
+  After `phase3/mfn-v2` diagnosed that unfolded `mixup` `lam` is load-bearing Noise-SCL regularization and that `--ema_fix 1` + `min_val_loss` suffered an ep `64–74` early-save trap, `phase3/mfn-v2b` added `--save_final 1` (epoch-300 EMA weights) and adopted **`M1_slowema`** (`--ema_fix 1 --ema_alpha 0.9999 --mixup_wavmel 1 --save_final 1`) — the **first training-dynamics upgrade since `ao_nogain` to survive clean non-post-hoc replication**. Single-net **`COMB_single`** jumped **`+0.533 [+0.291, +0.786]`** pooled (**`+0.665 [+0.397, +0.929]`** per-ID, `3/3` seeds positive) to **`96.06 dev / 95.85 eval` pooled (`96.08 / 95.92` per-ID)**, lifting eval `ToyConveyor +2.39` (`88.58 / 88.94`) with zero eval `pump` drop (`+0.23`). Just **3 from-scratch networks (`COMB_ens3`, 4.15 M params, 40.5 GFLOPs)** hit **`96.50 dev / 96.44 eval` pooled (`96.52 / 96.37` per-ID**, `ToyConveyor 90.29 / 90.59`), **beating published AudioSet-pretrained AdaBEAM (`96.2 ± 0.2`) with zero external pretraining!** Downstream external fusion (`D3`, descriptive) broke **97.0 eval** cleanly: 4-net **`VS_lite3 = 97.10 / 96.94`** at `0.32× X1f` FLOPs (`112.5` GFLOPs), and 6-net **`VS_full3 = 97.17 / 97.00`** (`+0.337 [+0.186, +0.494]` vs `B0`).
 
 ## The MoE question (phase 3)
 
@@ -155,7 +164,8 @@ where it helps.
 | GS12f, X1f (fixed recipes, scored once on fresh seeds) | `synthesis/grand-ensemble`, `synthesis/ensemble-g8` | the Phase-2 reported systems above |
 | `COMB_single` (`log-CE` + `Ratio-LDN k=5`) & `COMB_ens` (`+ C1ᵀ + RAW_mel_maha w=2`) | `phase3/backend-v2` (post hoc) | single eval **+0.88 [+0.69, +1.08]** (8/8 seeds → 95.25); ensemble eval **+0.93 [+0.70, +1.16]** (→ 95.95, ToyConveyor +4.36 to 88.51); pure Ratio-LDN helps all 6 machines |
 | Multi-layer AdaBEAM `B6_adabeam_k5` (`Lmulti`, sub-band DMM + LOO Ratio-LDN `k=5`) & `E1_arc_adabeam` | `phase3/beats-adabeam` (post hoc) | single BEATs eval **+3.60 [+3.17, +4.02]** (→ **95.86** pooled / **96.01** per-ID, ToyConveyor +11.95); `E1_arc_adabeam` eval **+0.20 [+0.11, +0.29]** over `X1f` (→ 95.72) |
-| Wave-1.5 fusion `W15_full` / `W15_lite` (`COMB_ens` + `B6_adabeam_k5`, `α=0.35`) & valve-safe `VS_lite` (`FS_LDN` + 1 `B6`, `α=0.65`) | `phase3/wave15-fusion` (post hoc) | `W15_full` eval **96.78 / 96.77** (+1.27 vs `X1f`, +0.83 vs `COMB_ens`); `W15_lite` **96.80 / 96.78** at 0.75× `X1f` (3-seed 96.72); `VS_lite` **96.87 / 96.74** at 0.44× `X1f` (6/6 machines ≥ `X1f`, valve 96.77) |
+| Wave-1.5 fusion `W15_full` / `W15_lite` (`COMB_ens` + `B6_adabeam_k5`, `α=0.35`) & valve-safe `VS_lite` (`FS_LDN` + 1 `B6`, `α=0.65`) | `phase3/wave15-fusion` (post hoc), confirmed clean in `wave15-fresh` | `W15_full` eval **96.78 / 96.77** (+1.27 vs `X1f`, +0.83 vs `COMB_ens`); clean `VS_lite6` **96.85 / 96.70** at 0.36× `X1f`; clean `VS_full6` **96.92 / 96.77** (valve 97.44) |
+| **`M1_slowema`** (`--ema_fix 1 --ema_alpha 0.9999 --mixup_wavmel 1 --save_final 1`) | `phase3/mfn-v2b` (**clean non-post-hoc**) | First training-dynamics fix since `ao_nogain` to survive replication: single-net `COMB_single` eval **+0.533 [+0.291, +0.786]** (**+0.665** per-ID, 3/3 seeds → **95.85 / 95.92**); 3-net `COMB_ens3` **+0.515** (→ **96.44 / 96.37**, beating AdaBEAM with 0 pretraining); downstream `VS_full3` **97.17 / 97.00** |
 
 ## What did not work
 
@@ -217,6 +227,4 @@ where it helps.
 - **Error mass.** ToyConveyor is the weakest type in every system: X1f Amean 83.26 dev / 84.43 eval,
   against ≥ 93.75 for every other type, and 58 % **C** of X1f's (100 − Amean) on both sets
   (`synthesis/final/scores/machines.csv`).
-  - Of the changes that survived replication, the only one made to training was waveform
-    augmentation (`ao_nogain`). Everything else is a scoring change or an ensemble.
-  - No change to the architecture or the loss survived replication.
+  - Of the training changes that survived clean replication, `ao_nogain` (waveform aug) and `M1_slowema` (`--ema_fix 1 --ema_alpha 0.9999 --mixup_wavmel 1 --save_final 1`, `phase3/mfn-v2b`) are the two adopted recipes; no change to the backbone architecture or loss function itself has survived replication yet.
