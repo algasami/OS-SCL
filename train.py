@@ -74,6 +74,8 @@ def parse_arguments():
     parser.add_argument('--spec_branch', type=int, choices=[0, 1],
                         help='1 = add a whole-clip |FFT| embedding branch (Wilkinghoff), concatenated before '
                              'the head (ablation/spectrum-branch)')
+    parser.add_argument('--spec_log', type=int, choices=[0, 1],
+                        help='1 = apply log1p(|FFT|) compression inside SpecNet (phase3/frontend-v2)')
     parser.add_argument('--permix', type=int, choices=[0, 1],
                         help='1 = PerMix (arXiv 2610.31434): mix each clip with 1-3 others, Dirichlet weights, '
                              'lambda-scaled ArcFace BCE + dominance SupCon (ablation/permix)')
@@ -164,6 +166,8 @@ def main():
     # `param.mul_(1 - wd)` would otherwise shrink them despite requires_grad=False
     freeze_mode = cfg.get('freeze_tfgram', 'none')
     skip_keys = freeze_tfgram(model, freeze_mode) | freeze_tfgram(model_ema, freeze_mode)
+    if hasattr(model, 'mel_short'):
+        skip_keys |= {f'mel_short.{k}' for k in model.mel_short.state_dict()}
     n_all = sum(p.numel() for p in model.parameters())
     n_train = sum(p.numel() for p in model.parameters() if p.requires_grad)
     print(f'freeze_tfgram={freeze_mode} | params {n_all} | trainable {n_train} | frozen tensors {len(skip_keys)}')

@@ -143,7 +143,7 @@ def main():
                              f"eval asked for {cfg['m']!r} ({ckpt_cfg_path})")
         # architecture-shaping keys the command line has no flag for
         for key, default in (('lean', False), ('mel_gate', 'none'), ('eca', False),
-                             ('spec_branch', 0), ('tpool', 0), ('arc_sub', 1)):
+                             ('spec_branch', 0), ('spec_log', 0), ('tpool', 0), ('arc_sub', 1)):
             cfg[key] = ckpt_cfg.get(key, default)
 
     net = SCLTFSTgramMFN(m=cfg['m'], cfg=cfg).to(device)

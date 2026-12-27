@@ -6,6 +6,7 @@ import math
 import torch
 import torch.nn as nn
 import torch.nn.functional as F
+import torchaudio
 
 from losses import ArcMarginProduct
 from model.waveq import TFgram
@@ -149,6 +150,8 @@ FUSSION_BRANCHES = {
     5: ('tgram', 'tfgram'),          # Tgram + TFgram
     6: ('tfgram',),                  # TFgram only
     7: ('tgram',),                   # Tgram only
+    # multi-resolution dual-STFT replacing redundant TFgram (phase3/frontend-v2)
+    8: ('mel', 'mel512', 'tgram'),   # Log-Mel(2048) + Log-Mel(win=512, n_fft=1024) + Tgram
 }
 FUSSION_CHANNELS = {k: len(v) for k, v in FUSSION_BRANCHES.items()}
 
@@ -283,12 +286,34 @@ class TgramNet(nn.Module):
         return out
 
 
+class MelShortBranch(nn.Module):
+    """Short-window (32 ms, win_length=512, n_fft=1024, hop=512) Log-Mel branch
+    (phase3/frontend-v2, --fussion 8). Uses n_fft=1024 zero-padded from a 512-sample
+    Hann window so all 128 mel filters are non-empty while keeping 4x sharper
+    temporal resolution than the 128 ms (n_fft=2048) main Log-Mel branch.
+    Always runs in fp32 so log-dB scaling is exact under --amp fp16."""
+
+    def __init__(self, sr=16000, n_fft=1024, win_length=512, hop_length=512, n_mels=128):
+        super().__init__()
+        self.mel_transform = torchaudio.transforms.MelSpectrogram(
+            sample_rate=sr, n_fft=n_fft, win_length=win_length,
+            hop_length=hop_length, n_mels=n_mels, power=2.0,
+        )
+        self.amplitude_to_db = torchaudio.transforms.AmplitudeToDB(stype='power')
+
+    def forward(self, x_wav):
+        with torch.autocast('cuda', enabled=False):
+            x = x_wav.float().reshape(x_wav.shape[0], -1)
+            return self.amplitude_to_db(self.mel_transform(x)).unsqueeze(1)
+
+
 class SpecNet(nn.Module):
     """Whole-clip magnitude-spectrum branch (ablation/spectrum-branch, --spec_branch 1).
 
     A port of the "FFT" sub-network of Wilkinghoff's DCASE2023 Task 2 system
     (github.com/wilkinghoff/DCASE2023_task2, main.py, model_emb_cnn): |FFT| of the
-    whole clip, bins 0-8 kHz, no log and no input normalisation; three strided 1-D
+    whole clip, bins 0-8 kHz, no log and no input normalisation (unless log_mag=True,
+    which applies log1p(|FFT|) for phase3/frontend-v2); three strided 1-D
     convs (128 ch; k/s 256/64, 64/32, 16/4; no bias; ReLU); flatten; four
     Linear(128) + BN + ReLU; a final Linear(128) embedding. Keras 'same' padding is
     reproduced exactly for a 160000-sample clip: 80000 -> 1250 -> 40 -> 10 frames.
@@ -299,9 +324,10 @@ class SpecNet(nn.Module):
     magnitudes reach ~1e3 and the first conv sums 256 of them.
     """
 
-    def __init__(self, n_samples=160000, emb=128, ch=128):
+    def __init__(self, n_samples=160000, emb=128, ch=128, log_mag=False):
         super().__init__()
         self.n_bins = n_samples // 2
+        self.log_mag = bool(log_mag)
         layers, length = [], self.n_bins
         for i, (k, s) in enumerate(((256, 64), (64, 32), (16, 4))):
             out = -(-length // s)                                   # ceil: Keras 'same'
@@ -320,6 +346,8 @@ class SpecNet(nn.Module):
         with torch.autocast('cuda', enabled=False):
             x = x_wav.float().reshape(x_wav.shape[0], -1)
             spec = torch.fft.rfft(x).abs()[:, :self.n_bins].unsqueeze(1)   # (B, 1, 80000)
+            if self.log_mag:
+                spec = torch.log1p(spec)
             return self.dense(self.conv(spec).flatten(1))
 
 
@@ -354,6 +382,8 @@ class SCLTFSTgramMFN(nn.Module):
         if not lean or 'tfgram' in branches:
             self.TFgramNet = TFgram(classes_num=41, act=cfg.get('tf_act', 'relu'),
                                     pool=cfg.get('tf_pool', 'max'), lean=lean)
+        if 'mel512' in branches:
+            self.mel_short = MelShortBranch()
         # --spec_branch 1: the spectrum embedding is concatenated with MobileFaceNet's
         # before the head, so the head's first layer widens to 256. Built last, so the
         # modules above draw exactly the init they draw without it.
@@ -369,7 +399,7 @@ class SCLTFSTgramMFN(nn.Module):
         else:
             raise ValueError(f'unknown head type: {head_type!r}')
         if self.spec_branch:
-            self.specnet = SpecNet(emb=c_dim)
+            self.specnet = SpecNet(emb=c_dim, log_mag=bool(cfg.get('spec_log', False)))
 
     def branch_input(self, x_wav, x_mel, train=True):
         """The fussion mode's branches stacked as channels: the MobileFaceNet input."""
@@ -380,6 +410,8 @@ class SCLTFSTgramMFN(nn.Module):
         for name in branches:
             if name == 'mel':
                 feats.append(x_mel)
+            elif name == 'mel512':
+                feats.append(self.mel_short(x_wav))
             elif name == 'emel':
                 feats.append(tristat_gate(x_mel))
             elif name == 'tgram':
