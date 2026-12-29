@@ -1,0 +1,47 @@
+{
+  "arms_evaluated": [
+    "B1",
+    "F1_stgram",
+    "F2_multires",
+    "F3_logspec"
+  ],
+  "baseline_b1_max_diff": 4.96717073730224e-05,
+  "best_mix6": "F3_logspec",
+  "best_mix6_dev_MIX6_COMB": {
+    "AUC": 98.70656705084407,
+    "AUC_perID": 98.64873909073135,
+    "Amean": 97.17295039962875,
+    "Amean_perID": 97.0758003532768,
+    "mAUC": 97.10733207692432,
+    "pAUC": 95.63933374841345,
+    "pAUC_perID": 95.50286161582227
+  },
+  "best_mix6_dev_d_MIX6_COMB": 0.669926252424645,
+  "best_mix6_dev_d_MIX6_COMB_perID": 0.5531107276316476,
+  "best_single": "F1_stgram",
+  "best_single_dev_COMB_single": {
+    "AUC": 98.17871762879015,
+    "AUC_perID": 98.23026785473643,
+    "Amean": 96.47132360610154,
+    "Amean_perID": 96.58397717445003,
+    "mAUC": 96.2847439890707,
+    "pAUC": 94.76392958341292,
+    "pAUC_perID": 94.93768649416363
+  },
+  "best_single_dev_d_COMB_single": 0.4123706376878715,
+  "best_single_dev_d_COMB_single_perID": 0.5052808791331529,
+  "best_single_flops_ratio": 0.3489,
+  "note": "Computed on dev only. Commit selection.json and dev_*.csv cleanly before `score.py eval`.",
+  "sha256": {
+    "dev_arms.csv": "3ae86f6fd94b7b8324a0038d3a08b78188eae5bc4249d5904bc730ac70dd78dd",
+    "dev_machines.csv": "5abe6a67b3b87b2e715a1320bb77facd7a10d5bc50aa92103d9ab9af94807055",
+    "dev_seeds.csv": "b7d89c74f26e4ed655b331a9b2ee6a9eba4bf291531a9abb51bfd72466a0319f"
+  },
+  "stage": "dev",
+  "stop": false,
+  "unlock": {
+    "acc": true,
+    "eff": true,
+    "mix6": true
+  }
+}
