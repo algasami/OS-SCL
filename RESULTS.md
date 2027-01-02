@@ -107,14 +107,14 @@ These are copied from `synthesis/final/PUBLISHED.md`, which was checked against 
   (`Lmulti`) sub-band BEAM + DMM + exact zero-leakage LOO **Ratio-LDN (`k=5`)** jumped single BEATs by
   **+3.60 [+3.17, +4.02] eval** to **95.86 pooled / 96.01 per-ID** (ToyConveyor **+11.95** to `86.19`;
   3/3 seeds > 95.8 pooled & > 95.9 per-ID) — beating PerMix-BEATs (`95.58`) and landing within `0.19` pts
-  (1 SD) of AdaBEAM (`96.2 ± 0.2`) using one BEATs net (28% of `X1f` FLOPs). Adding `zK'` back (`B9`)
+  of AdaBEAM (`96.2 ± 0.2`) using one BEATs net (28% of `X1f` FLOPs). Adding `zK'` back (`B9`)
   *hurt* by −0.99 dev, explaining why `beats-band` missed ~90% of the gain.
-- **Wave 1.5 fusion — surpassing AdaBEAM (`phase3/wave15-fusion`, post hoc).** Combining both Wave-1
+- **Wave 1.5 fusion — an ensemble above AdaBEAM's published single-model score (`phase3/wave15-fusion`, post hoc).** Combining both Wave-1
   winners (`COMB_ens` + `B6_adabeam_k5`) under a dev-selected weight (`α = 0.35`) passes both `D1`
   (`W15_full`: **96.82 dev / 96.78 eval pooled, 96.77 per-ID**, `+1.27 [+1.00, +1.56]` vs `X1f`,
   `+0.83 [+0.65, +1.05]` vs `COMB_ens`, `+0.92 [+0.66, +1.20]` vs single BEATs `B6`) and `D2`
   (`W15_lite`, 1 BEATs net at `0.75× X1f`: **96.80 pooled / 96.78 per-ID**, 3-seed mean `96.72`),
-  surpassing published AdaBEAM (`96.2 ± 0.2`) by `+0.57` per-ID (and lifting eval `ToyConveyor` to
+  above AdaBEAM's published `96.2 ± 0.2` by `+0.57` per-ID, as a 13–15-net ensemble against a single model (and lifting eval `ToyConveyor` to
   `89.47–89.82` and `slider` to `100.00`). Moreover, the valve-safe diagnostic (`FS_LDN + B6_adabeam_k5`
   at `α = 0.65`, lower normal-clip correlation `ρ = 0.60` vs `0.70`) reaches **96.87 pooled / 96.76
   per-ID** (`96.87 / 96.74` with 1 BEATs net at **`153.73` GFLOPs = `0.44× X1f`**) with **zero `valve`
@@ -122,8 +122,8 @@ These are copied from `synthesis/final/PUBLISHED.md`, which was checked against 
   `W15_2net` (`112.51` GFLOPs = `0.32× X1f`) hits **96.41 pooled / 96.44 per-ID**.
 - **Clean non-post-hoc fresh-seed confirmation (`phase3/wave15-fresh`, 2026-12-23 — ALL 5 PASS).**
   Training **9 brand-new seeds (`2070+`)** (`4 nogain + 2 spec + 3 bt_arc`, 0 crashes) and scoring eval
-  **once** under 100% frozen rules replicated every Wave-1 and Wave-1.5 gain with **zero post-hoc
-  inflation**: clean single from-scratch **`COMB_single` `95.26 / 95.26`** (`+0.89 [+0.69, +1.09]`, 4/4
+  **once** under 100% frozen rules **replicated every Wave-1 and Wave-1.5
+  gain on fresh seeds** (same eval clips as earlier studies, see Caveats): clean single from-scratch **`COMB_single` `95.26 / 95.26`** (`+0.89 [+0.69, +1.09]`, 4/4
   seeds), clean 6-net from-scratch **`COMB_ens6` `96.02 / 95.86`** (`+1.07 [+0.81, +1.32]`), clean single
   BEATs **`B6_adabeam_k5` `95.96 pooled / 96.14 per-ID`** (`+3.88 [+3.45, +4.29]`, 3/3 seeds `96.11–96.19`
   per-ID — within 0.06 pts of AdaBEAM `96.2 ± 0.2` from 1 net!), clean 2-net **`W15_2net` `96.43 / 96.45`**
@@ -131,7 +131,7 @@ These are copied from `synthesis/final/PUBLISHED.md`, which was checked against 
   **`VS_lite6` `96.85 / 96.70`** (3-seed mean at **`0.36× X1f`**, `valve 97.39`), and clean
   **`VS_full6` `96.92 / 96.77`** (`+1.53 [+1.30, +1.76]` vs `X1f6`, **`valve 97.44`**, `6/6` types ≥ `X1f6`).
 - **Wave 2 — Breaking the from-scratch training ceiling (`phase3/mfn-v2b`, 2026-12-27 — `D1` & `D2` PASS, clean non-post-hoc).**
-  After `phase3/mfn-v2` diagnosed that unfolded `mixup` `lam` is load-bearing Noise-SCL regularization and that `--ema_fix 1` + `min_val_loss` suffered an ep `64–74` early-save trap, `phase3/mfn-v2b` added `--save_final 1` (epoch-300 EMA weights) and adopted **`M1_slowema`** (`--ema_fix 1 --ema_alpha 0.9999 --mixup_wavmel 1 --save_final 1`) — the **first training-dynamics upgrade since `ao_nogain` to survive clean non-post-hoc replication**. Single-net **`COMB_single`** jumped **`+0.533 [+0.291, +0.786]`** pooled (**`+0.665 [+0.397, +0.929]`** per-ID, `3/3` seeds positive) to **`96.06 dev / 95.85 eval` pooled (`96.08 / 95.92` per-ID)**, lifting eval `ToyConveyor +2.39` (`88.58 / 88.94`) with zero eval `pump` drop (`+0.23`). Just **3 from-scratch networks (`COMB_ens3`, 4.15 M params, 40.5 GFLOPs)** hit **`96.50 dev / 96.44 eval` pooled (`96.52 / 96.37` per-ID**, `ToyConveyor 90.29 / 90.59`), **beating published AudioSet-pretrained AdaBEAM (`96.2 ± 0.2`) with zero external pretraining!** Downstream external fusion (`D3`, descriptive) broke **97.0 eval** cleanly: 4-net **`VS_lite3 = 97.10 / 96.94`** at `0.32× X1f` FLOPs (`112.5` GFLOPs), and 6-net **`VS_full3 = 97.17 / 97.00`** (`+0.337 [+0.186, +0.494]` vs `B0`).
+  After `phase3/mfn-v2` diagnosed that unfolded `mixup` `lam` is load-bearing Noise-SCL regularization and that `--ema_fix 1` + `min_val_loss` suffered an ep `64–74` early-save trap, `phase3/mfn-v2b` added `--save_final 1` (epoch-300 EMA weights) and adopted **`M1_slowema`** (`--ema_fix 1 --ema_alpha 0.9999 --mixup_wavmel 1 --save_final 1`) — the **first training-dynamics change since `ao_nogain` to pass its pre-registered eval test** (clip-bootstrap CI; across the 3 seeds the 95% t-interval is `−0.25` to `+1.32`, p = 0.10, so the gain is promising, not proven). Single-net **`COMB_single`** jumped **`+0.533 [+0.291, +0.786]`** pooled (**`+0.665 [+0.397, +0.929]`** per-ID, `3/3` seeds positive) to **`96.06 dev / 95.85 eval` pooled (`96.08 / 95.92` per-ID)**, lifting eval `ToyConveyor +2.39` (`88.58 / 88.94`) with zero eval `pump` drop (`+0.23`). Just **3 from-scratch networks (`COMB_ens3`, 4.15 M params, 40.5 GFLOPs)** hit **`96.50 dev / 96.44 eval` pooled (`96.52 / 96.37` per-ID**, `ToyConveyor 90.29 / 90.59`), **comparable to published single-model AdaBEAM (`96.2 ± 0.2`) without external pretraining; one build, `+0.17` per-ID, not an established win.** Downstream external fusion (`D3`, descriptive) broke **97.0 eval** cleanly: 4-net **`VS_lite3 = 97.10 / 96.94`** at `0.32× X1f` FLOPs (`112.5` GFLOPs), and 6-net **`VS_full3 = 97.17 / 97.00`** (`+0.337 [+0.186, +0.494]` vs `B0`).
 
 ## The MoE question (phase 3)
 
@@ -165,7 +165,7 @@ where it helps.
 | `COMB_single` (`log-CE` + `Ratio-LDN k=5`) & `COMB_ens` (`+ C1ᵀ + RAW_mel_maha w=2`) | `phase3/backend-v2` (post hoc) | single eval **+0.88 [+0.69, +1.08]** (8/8 seeds → 95.25); ensemble eval **+0.93 [+0.70, +1.16]** (→ 95.95, ToyConveyor +4.36 to 88.51); pure Ratio-LDN helps all 6 machines |
 | Multi-layer AdaBEAM `B6_adabeam_k5` (`Lmulti`, sub-band DMM + LOO Ratio-LDN `k=5`) & `E1_arc_adabeam` | `phase3/beats-adabeam` (post hoc) | single BEATs eval **+3.60 [+3.17, +4.02]** (→ **95.86** pooled / **96.01** per-ID, ToyConveyor +11.95); `E1_arc_adabeam` eval **+0.20 [+0.11, +0.29]** over `X1f` (→ 95.72) |
 | Wave-1.5 fusion `W15_full` / `W15_lite` (`COMB_ens` + `B6_adabeam_k5`, `α=0.35`) & valve-safe `VS_lite` (`FS_LDN` + 1 `B6`, `α=0.65`) | `phase3/wave15-fusion` (post hoc), confirmed clean in `wave15-fresh` | `W15_full` eval **96.78 / 96.77** (+1.27 vs `X1f`, +0.83 vs `COMB_ens`); clean `VS_lite6` **96.85 / 96.70** at 0.36× `X1f`; clean `VS_full6` **96.92 / 96.77** (valve 97.44) |
-| **`M1_slowema`** (`--ema_fix 1 --ema_alpha 0.9999 --mixup_wavmel 1 --save_final 1`) | `phase3/mfn-v2b` (**clean non-post-hoc**) | First training-dynamics fix since `ao_nogain` to survive replication: single-net `COMB_single` eval **+0.533 [+0.291, +0.786]** (**+0.665** per-ID, 3/3 seeds → **95.85 / 95.92**); 3-net `COMB_ens3` **+0.515** (→ **96.44 / 96.37**, beating AdaBEAM with 0 pretraining); downstream `VS_full3` **97.17 / 97.00** |
+| **`M1_slowema`** (`--ema_fix 1 --ema_alpha 0.9999 --mixup_wavmel 1 --save_final 1`) | `phase3/mfn-v2b` (**clean non-post-hoc**) | First training-dynamics change since `ao_nogain` to pass its pre-registered eval test (3 seeds, seed-level p = 0.10): single-net `COMB_single` eval **+0.533 [+0.291, +0.786]** (**+0.665** per-ID, 3/3 seeds → **95.85 / 95.92**); 3-net `COMB_ens3` **+0.515** (→ **96.44 / 96.37**, comparable to AdaBEAM with 0 pretraining); downstream `VS_full3` **97.17 / 97.00** |
 
 ## What did not work
 
@@ -205,15 +205,26 @@ where it helps.
   - X1f's recipe was fixed on dev before its fresh from-scratch members were scored (E7 in
     `synthesis/ensemble-g8`). Its 3 BEATs networks, though, are the ones from `ablation/beats`, whose
     eval scores were seen before X1f existed. Only the from-scratch part of X1f is fresh.
-  - **Resolved by `phase3/wave15-fresh` (2026-12-23):** all five core Wave-1 and Wave-1.5 rules
+  - **Replicated on fresh seeds by `phase3/wave15-fresh` (2026-12-23):** all five core Wave-1 and Wave-1.5 rules
     (`COMB_single`, `COMB_ens`, `B6_adabeam_k5`, `W15_full/lite`, `VS_full/lite`, and `W15_2net`)
     have now been cleanly confirmed (`C1`–`C5` all PASS) on 9 brand-new fresh seeds (`2070+`) trained
-    under frozen rules and scored on eval once (zero post-hoc inflation). Only `X1f-lite` (under old
+    under frozen rules and scored on eval once. This rules out lucky seeds, not reuse of the eval clips (next bullet). Only `X1f-lite` (under old
     `zK'`) and the 12-net exact size of `COMB_ens` remain post hoc.
   - **`COMB_ens` valve trade-off:** while `COMB_ens` gains `+0.93` overall and `+4.36` on eval
     `ToyConveyor`, it loses `−1.67 [−2.54, −0.83]` pooled (`−0.66` per-ID) on eval `valve` due to
     `ENS2_c1t` + `CAL1_logce` + `RAW_mel_maha`. Pure `Ratio-LDN` (`GEO2_ldn_ratio`) alone improves all
     6 machines monotonically (including `valve` +0.58 single / +0.23 ensemble).
+- **Eval reuse.** Every study scores the same 7,103 eval clips. "Clean" and "fresh" mean new networks under
+  rules frozen beforehand, not an unseen test set. The valve-safe `VS_*` rule was motivated by an eval `valve`
+  drop, so `W15_full6` (96.75 per-ID) is the safer Wave-1.5 headline.
+- **AdaBEAM comparison.** AdaBEAM's `96.2 ± 0.2` is one fine-tuned model over 5 trials, taken from the paper and
+  not re-run here. Our systems above it are ensembles. Per-ID eval: single from-scratch net 95.92 (below), single
+  BEATs 96.14 (tie), 3 from-scratch nets 96.37 (not established), `W15_2net` 96.45 (marginal), Wave-2
+  `W15_2net` 96.83 and larger BEATs fusions 96.70–97.00 (above). The Wave-2 fusions were pre-registered as descriptive.
+- **`--ema_fix` mechanism (corrected 2027-01-02).** The "BN buffers decay to 0.72×" explanation was wrong: BatchNorm
+  refreshes its running statistics every step, so the shrink is about 0.002%. EMA warmup also has almost no effect
+  by epoch 300. What remains between `B0` and `M1_slowema` is mainly the waveform-domain mixup and the removed
+  extra weight decay on the student, which were not tested separately.
 - **Noise.**
   - Ensemble deltas under ~0.15 Amean are seed noise (`synthesis/ensemble-g8`).
   - A single seed moves by about 1 point of eval AUC, and more than 4 on ToyConveyor

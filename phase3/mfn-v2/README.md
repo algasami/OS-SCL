@@ -1,5 +1,7 @@
 # phase3/mfn-v2 — Fixing 4 From-Scratch Training Bugs + Sub-Cluster ArcFace & BNNeck Head
 
+> **Correction (2027-01-02, no number changed):** the "BN decay to `0.72×`" mechanism given for Bug 1 below is wrong. BatchNorm refreshes `running_mean` / `running_var` every step, so the per-step `1 − 2e-6` factor shrinks them by only about 0.002%. That factor does act as extra weight decay on the student's weights, and `--ema_fix 1` removes it. The pre-registered text is kept as written.
+
 > **Status: DONE (2026-12-25) — Stage A (`dev` ONLY) stop rule fired (`best_arm = B0`, `stop = true`); eval NOT scored.**
 > **Root-cause diagnosis:** All 9 checkpoints trained cleanly (0 crashes, capped to GPUs `0` & `2` for TA fairness), and Stage A uncovered **two major mechanistic discoveries**: (1) leaving `mixup` `lam` unfolded is load-bearing Noise-SCL regularization (`--mixup_fold 1` causes neural collapse), and (2) under fast EMA warmup (`--ema_fix 1`, `alpha=0.9995`), `argmin valid_loss` creates an **early-save trap** at epochs `64–74` right before an LR-peak `valid_loss` bump (`ep 80–100`), sabotaging 2/3 `M1` seeds (`−2.98` R0 lost) and 3/3 `M2` seeds (`−2.39` R0 lost). The **only late-saved `M1` seed (`M1_s2072`, ep 232)** hit **`96.13` dev `COMB_single` (`+0.50` over `B0_s2072`)** — the highest single-net dev `COMB_single` ever recorded in this repository — and `probe.csv` shows `M1` at epoch 299 averages **`93.68` dev `R0` (`+0.40` over `B0`)**, motivating a clean late-epoch checkpointing follow-up (`phase3/mfn-v2b`).
 >

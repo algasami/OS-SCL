@@ -1,5 +1,7 @@
 # phase3/wave15-fresh — Clean Non-Post-Hoc Fresh-Seed Confirmation of Wave 1 & Wave 1.5
 
+> **Wording correction (2027-01-02, no number changed):** "clean" and "fresh" here mean new seeds under rules frozen before training. The rules were selected on dev, but the same eval clips had already been scored by the studies that produced them, and the valve-safe rule was motivated by an eval `valve` drop. The study therefore shows replication on fresh seeds, not the absence of post-hoc inflation as first stated.
+
 > **Status: DONE (Pre-registered at `ff3b1f9`, all 9 fresh seeds trained with 0 crashes in 45.3 h, GPU-checksummed extraction 0 failing rows, scored ONCE under 2-of-2 byte-identical replication). ALL 5 CLEAN NON-POST-HOC DECISIONS (`C1`–`C5`) PASS ON EVAL.**
 >
 > **Clean non-post-hoc replication (Phase-3 Rule 2):** Every scoring rule and fusion weight in this study is **100% frozen from Wave 1 and Wave 1.5 before a single weight is trained**. All **9 networks** (`4 × fc_nogain`, `2 × fc_spec`, `3 × bt_arc`, brand-new seeds `2070+`) have never existed or been evaluated on dev or eval. Eval is scored **once** after all 9 checkpoints finish training and verified extraction.
@@ -122,7 +124,7 @@ All 9 brand-new networks trained to completion with **0 crashes** (`45.3 h` tota
 | **`C4`** | External (7 nets lite) | **`W15_lite6_fresh`** (`s2070` / 3-seed mean) | 181.04 (**0.515×**) | **96.85 / 96.85** *(3s: 96.81 / 96.79)* | **96.77 / 96.74** *(3s: **96.76 / 96.72**)* | **`+1.37 [+1.09, +1.64]`** vs `X1f6`; gap vs `W15_full6`: `−0.05` (`3/3` seeds `96.73–96.79`) | **PASS (CLEAN)** |
 | **`C5`** | External (valve-safe) | **`VS_full6_fresh`** (`α=0.65`, 6 shift-0 FS + 3 B) | 324.35 (**0.922×**) | **96.53 / 96.46** | **96.92 / 96.77** (`98.38 / 95.47 / 96.63`) | **`+1.53 [+1.30, +1.76]`** vs `X1f6`; **`+1.32 [+1.05, +1.60]`** vs `FS_LDN6`; **`eval valve = 97.44`** (`+0.53` vs `GS6 96.91`!) | **PASS (CLEAN)** |
 | **`C5`** | External (VS lite) | **`VS_lite6_fresh`** (`s2070` / 3-seed mean) | 126.35 (**0.359×**) | **96.52 / 96.47** *(3s: 96.44 / 96.38)* | **96.83 / 96.69** *(3s: **96.85 / 96.70**)* | **`+1.45 [+1.22, +1.69]`** vs `X1f6`; `3/3` seeds `96.79–96.91` (`valve 97.39`) at **36% of `X1f` FLOPs**! | **PASS (CLEAN)** |
-| **`C5`** | External (**2 nets**) | **`W15_2net_fresh`** (`α=0.35`, 12 fresh pairs) | 112.51 (**0.320×**) | **96.42 / 96.44** | **96.43 / 96.45** (`98.09 / 94.77 / 96.09`) | **`+1.17 [+0.99, +1.36]`** vs `COMB_single`; **`+0.47 [+0.20, +0.73]`** vs `B6_arc_1net`; beats AdaBEAM (`96.2 ± 0.2`) with 2 nets! | **PASS (CLEAN)** |
+| **`C5`** | External (**2 nets**) | **`W15_2net_fresh`** (`α=0.35`, 12 fresh pairs) | 112.51 (**0.320×**) | **96.42 / 96.44** | **96.43 / 96.45** (`98.09 / 94.77 / 96.09`) | **`+1.17 [+0.99, +1.36]`** vs `COMB_single`; **`+0.47 [+0.20, +0.73]`** vs `B6_arc_1net`; `+0.25` per-ID over AdaBEAM's published `96.2 ± 0.2` (marginal; 2 nets vs 1 model) | **PASS (CLEAN)** |
 | *Desc.* | *Semi-fresh (12+3)* | `W15_full12` / `VS_full12` (12 old FS + 3 fresh B) | 461.19 / 351.73 | 96.83 / 96.48 | **96.77 / 96.75** · **96.86 / 96.74** | Matches post-hoc Wave 1.5 (`96.78 / 96.77` · `96.87 / 96.76`) to **0.01 pts**! | *Verified* |
 
 ### Per-Machine Clean Eval Breakdown (Pooled Amean)
@@ -144,7 +146,7 @@ All 9 brand-new networks trained to completion with **0 crashes** (`45.3 h` tota
 | **`VS_lite6_3seed_mean`** (`0.36× X1f`) | 99.78 | 97.96 | 99.99 | 97.73 | 88.22 | 97.39 | **96.85** |
 | **`VS_full6_fresh`** (`0.92× X1f`) | 99.79 | 98.01 | **100.00** | 97.81 | 88.50 | **97.44** | **96.92** |
 
-### Zero Post-Hoc Inflation — Key Takeaways
+### Replication on Fresh Seeds — Key Takeaways
 
 1. **Every single Wave-1 and Wave-1.5 gain replicated at full strength (or higher!) on unseen fresh seeds:**
    - Single FS `COMB_single`: `95.26` fresh vs `95.25` post hoc (`+0.01`).
@@ -175,7 +177,7 @@ All 9 brand-new networks trained to completion with **0 crashes** (`45.3 h` tota
 
 | figure | shows |
 |---|---|
-| ![](plots/fig1_clean_confirmation_headline.png) | Forest plot of all 5 pre-registered clean confirmation verdicts (`C1`–`C5`) with 2,000-draw paired 95% CIs strictly > 0 (left), and side-by-side comparison of post-hoc Wave 1/1.5 vs clean fresh replication proving zero post-hoc inflation across 9/9 systems (right). |
+| ![](plots/fig1_clean_confirmation_headline.png) | Forest plot of all 5 pre-registered clean confirmation verdicts (`C1`–`C5`) with 2,000-draw paired 95% CIs strictly > 0 (left), and side-by-side comparison of post-hoc Wave 1/1.5 vs clean fresh replication showing 9/9 systems replicate on fresh seeds (right; the figure title still uses the old "Zero Post-Hoc Inflation" wording). |
 | ![](plots/fig2_per_seed_replication.png) | Seed-level replication across every brand-new seed: 4/4 fresh FS seeds gain `+0.72` to `+1.08` (`C1`), 3/3 fresh BEATs seeds gain `+3.78` to `+4.06` to `96.11–96.19` per-ID (`C2`), and 3/3 fresh lite seeds stay within `0.08` of full (`C4`/`C5`). |
 | ![](plots/fig3_per_machine_and_literature.png) | Per-machine clean eval deltas vs `X1f6_fresh` showing `VS_full6` beating `X1f6` on 6/6 types (`valve 97.44`, `ToyConveyor +4.81`, `slider 100.00`) (left), and clean non-post-hoc per-ID eval comparison against published literature (right). |
 | ![](plots/fig4_training_curves.png) | Validation loss and accuracy curves for all 3 fresh BEATs seeds (`10,000` steps, left) and validation loss (log scale) for all 6 fresh from-scratch seeds (`epochs 100–300`, right), verifying clean convergence with 0 crashes. |

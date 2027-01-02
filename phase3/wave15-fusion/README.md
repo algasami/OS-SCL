@@ -1,5 +1,7 @@
 # phase3/wave15-fusion — Fusing Wave-1 From-Scratch & BEATs-AdaBEAM Winners
 
+> **Comparison note (2027-01-02):** AdaBEAM's `96.2 ± 0.2` is a published single-model result that was not re-run here. The fused systems in this study are ensembles, so scoring above it is not a like-for-like method win.
+
 > **Status: DONE (Stage 0 pre-registered at `24d25f3`, Stage A dev committed at `b47b0d7`, Stage B eval scored once under 2-of-3 byte-identical replication). BOTH `D1` (`W15_full`) and `D2` (`W15_lite`) PASS on eval.**
 >
 > **External-pretraining track only.** Every fused system in this study uses `BEATs_iter3` (AudioSet-2M SSL pretraining) and stays strictly on the external-pretraining track; from-scratch headline systems (`COMB_single`, `COMB_ens`, `GS12f_GEO2_ldn_ratio`) cannot change here.
@@ -224,7 +226,7 @@ Three follow-up technical checks were run on the existing eval dumps (`scores/ri
 
 | figure | shows |
 |---|---|
-| ![](plots/fig1_headline_progression.png) | Cross-study progression on pooled-ID dev/eval Amean (left) from Phase-2 (`GS12f`, `X1f`) and Wave-1 (`COMB_ens`, `B6_arc`, `E1_arc`) to Wave 1.5 (`W15_2net`, `W15_lite`, `W15_full`, `VS full`), and per-ID eval comparison vs published literature (right) showing Wave 1.5 (`96.77–96.78`) surpassing AdaBEAM (`96.2 ± 0.2`). |
+| ![](plots/fig1_headline_progression.png) | Cross-study progression on pooled-ID dev/eval Amean (left) from Phase-2 (`GS12f`, `X1f`) and Wave-1 (`COMB_ens`, `B6_arc`, `E1_arc`) to Wave 1.5 (`W15_2net`, `W15_lite`, `W15_full`, `VS full`), and per-ID eval comparison vs published literature (right) showing Wave 1.5 (`96.77–96.78`, 13–15-net ensembles) above AdaBEAM's published single-model score (`96.2 ± 0.2`). |
 | ![](plots/fig2_alpha_sweep.png) | Dev (left) and eval (right) pooled Amean across fusion weight `α ∈ [0, 1]` for `FS_COMB` (blue), `FS_LDN` (orange), 3-BEATs (solid) vs 1-BEATs (dashed), and `W15_2net` (aqua), with stars at dev-selected picks (`α = 0.35`, `α = 0.65`) and legacy `α = 0.16` reference. |
 | ![](plots/fig3_per_machine_synergy.png) | Per-machine eval diagnosis: `W15_full` minus both parents (`FS_COMB` and `B3_arc`) with 95% bootstrap CIs (left, 5/6 types super-additive; `ToyConveyor +0.96/+2.43`), and `Δ vs X1f` comparing `FS_COMB`, `W15_full`, and valve-safe `VS full` (right, 6/6 types above `X1f`, `valve 97.06`). |
 | ![](plots/fig4_compute_pareto.png) | Cross-study compute Pareto frontier (CUDA GFLOPs/clip vs eval pooled Amean) across from-scratch, Phase-2/Wave-1 external, and Wave-1.5 systems: `VS lite` (`FS_LDN + 1B`) achieves `96.87` at `153.7` GFLOPs (`0.44× X1f`) and `W15_2net` achieves `96.41` at `112.5` GFLOPs (`0.32× X1f`). |
